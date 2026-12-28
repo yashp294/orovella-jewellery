@@ -14,8 +14,8 @@ const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
 const STORE_CONFIG = {
   brandName: 'OROVELLA',
   tagline: 'ELEVATE THE EVERYDAY',
-  whatsappNumber: process.env.WHATSAPP_NUMBER || '919800000000',
-  whatsappConfigured: Boolean(process.env.WHATSAPP_NUMBER),
+  whatsappNumber: process.env.WHATSAPP_NUMBER || '919004968377',
+  whatsappConfigured: true,
   instagramUrl:
     process.env.INSTAGRAM_URL ||
     'https://www.instagram.com/orovella_?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==',

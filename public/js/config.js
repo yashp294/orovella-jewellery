@@ -3,7 +3,7 @@
 window.OROVELLA_DEFAULTS = {
   brandName: 'OROVELLA',
   tagline: 'ELEVATE THE EVERYDAY',
-  whatsappNumber: '919800000000',
+  whatsappNumber: '919004968377',
   instagramUrl:
     'https://www.instagram.com/orovella_?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==',
   instagramHandle: '@orovella_',

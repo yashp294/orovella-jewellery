@@ -252,7 +252,8 @@
     }
     saveJson(STORAGE_KEYS.bag, state.bag);
     updateCounts();
-    showToast(`Added "${product.title}" to your bag`);
+    syncCartButtons();
+    showToast(`Added "${product.title}" — tap View in Cart`);
   }
 
   function updateBagQty(index, delta) {
@@ -265,13 +266,37 @@
     }
     saveJson(STORAGE_KEYS.bag, state.bag);
     updateCounts();
+    syncCartButtons();
     renderBagDrawer();
+  }
+
+  function isInBag(productId) {
+    return state.bag.some((item) => item.id === productId);
+  }
+
+  function syncCartButtons() {
+    $$('[data-cart-btn]').forEach((btn) => {
+      const id = btn.dataset.cartBtn;
+      const inCart = isInBag(id);
+      if (inCart) {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-in-cart');
+        btn.textContent = '✓ View in Cart';
+        btn.setAttribute('data-action', 'view-cart');
+      } else {
+        btn.classList.remove('btn-in-cart');
+        btn.classList.add('btn-primary');
+        btn.textContent = 'Add to Cart';
+        btn.setAttribute('data-action', 'add');
+      }
+    });
   }
 
   function removeBagItem(index) {
     state.bag.splice(index, 1);
     saveJson(STORAGE_KEYS.bag, state.bag);
     updateCounts();
+    syncCartButtons();
     renderBagDrawer();
   }
 
@@ -435,7 +460,11 @@
                 ${p.priceRange && p.priceRange !== formatINR(p.price) ? `<span class="price-range">Range ${escapeHtml(p.priceRange)}</span>` : ''}
               </div>
               <div class="product-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-add-bag="${escapeHtml(p.id)}">Add to Bag</button>
+                ${
+                  isInBag(p.id)
+                    ? `<button type="button" class="btn btn-in-cart btn-sm" data-cart-btn="${escapeHtml(p.id)}" data-action="view-cart">✓ View in Cart</button>`
+                    : `<button type="button" class="btn btn-primary btn-sm" data-cart-btn="${escapeHtml(p.id)}" data-action="add">Add to Cart</button>`
+                }
                 <button type="button" class="product-wa-btn" data-wa-product="${escapeHtml(p.id)}" aria-label="Order ${escapeHtml(p.title)} on WhatsApp" title="Order on WhatsApp">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.5c-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1-1.4-1-2.6s.6-1.9.9-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.4-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.7-.1l1.8.9c.3.1.5.2.5.3 0 .2 0 .7-.2 1.3z"/>
@@ -482,7 +511,7 @@
 
   // Instagram Reels Carousel + Real-Time Scroll Snap Feedback
   function renderReels() {
-    if (!state.reels.length) return;
+    if (!el.reelsTrack || !state.reels.length) return;
 
     const featuredGrid = $('#featured-reels-grid');
     const embeddedReels = state.reels.filter((r) => r.embedShortcode || r.videoSrc);
@@ -717,24 +746,24 @@
           ${(p.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
         </ul>
 
-        <div class="field-row" style="align-items:end;margin-block-start:0.25rem;">
+        <div class="qv-controls-row">
           <div class="field">
             <label for="qv-variant">${isRing ? 'Size / Fit Note' : 'Packaging Note'}</label>
             <select id="qv-variant">
               ${
                 isRing
-                  ? `<option value="Standard Adjustable / Free Size">Adjustable / Confirm on WhatsApp</option>
-                     <option value="Small (Size 6–7)">Small (US 6–7)</option>
-                     <option value="Medium (Size 7.5–8.5)">Medium (US 7.5–8.5)</option>
-                     <option value="Large (Size 9+)">Large (US 9+)</option>`
-                  : `<option value="Signature Orovella Packaging">Signature Orovella Packaging</option>
-                     <option value="Add Complimentary Gift Note">Include Complimentary Gift Note</option>`
+                  ? `<option value="Adjustable / Free Size">Adjustable / Free Size</option>
+                     <option value="Small (US 6–7)">Small (US 6–7)</option>
+                     <option value="Medium (US 7.5–8.5)">Medium (US 7.5–8.5)</option>
+                     <option value="Large (US 9+)">Large (US 9+)</option>`
+                  : `<option value="Signature Orovella Box">Signature Orovella Box</option>
+                     <option value="Include Gift Note">Include Gift Note</option>`
               }
             </select>
           </div>
           <div class="field">
             <label>Quantity</label>
-            <div class="qty-stepper" style="height:44px;">
+            <div class="qty-stepper">
               <button type="button" id="qv-qty-dec" aria-label="Decrease quantity">−</button>
               <span id="qv-qty-val">1</span>
               <button type="button" id="qv-qty-inc" aria-label="Increase quantity">+</button>
@@ -742,8 +771,8 @@
           </div>
         </div>
 
-        <div style="display:grid;gap:0.6rem;margin-block-start:0.35rem;">
-          <button type="button" class="btn btn-primary" id="qv-add-bag">Add to Bag — ${formatINR(p.price)}</button>
+        <div style="display:grid;gap:0.6rem;margin-block-start:0.4rem;">
+          <button type="button" class="btn ${isInBag(p.id) ? 'btn-in-cart' : 'btn-primary'}" id="qv-add-bag">${isInBag(p.id) ? '✓ View in Cart' : `Add to Cart — ${formatINR(p.price)}`}</button>
           <div style="display:grid;grid-template-columns:1fr auto;gap:0.55rem;">
             <button type="button" class="btn btn-whatsapp" id="qv-wa-btn">Order Immediately on WhatsApp</button>
             <button
@@ -787,9 +816,13 @@
     const qtyVal = $('#qv-qty-val');
     const addBtn = $('#qv-add-bag');
     const variantSel = $('#qv-variant');
+    let qvDirty = false;
     const syncPrice = () => {
       qtyVal.textContent = String(state.qvQty);
-      addBtn.textContent = `Add to Bag — ${formatINR(p.price * state.qvQty)}`;
+      qvDirty = true;
+      addBtn.classList.remove('btn-in-cart');
+      addBtn.classList.add('btn-primary');
+      addBtn.textContent = `Add to Cart — ${formatINR(p.price * state.qvQty)}`;
     };
     $('#qv-qty-dec').addEventListener('click', () => {
       if (state.qvQty > 1) {
@@ -804,11 +837,18 @@
       }
     });
     addBtn.addEventListener('click', () => {
+      if (isInBag(p.id) && !qvDirty) {
+        el.productModal.close();
+        state.bagStep = 'cart';
+        renderBagDrawer();
+        el.bagDrawer.showModal();
+        return;
+      }
       addToBag(p.id, state.qvQty, variantSel.value);
-      el.productModal.close();
-      state.bagStep = 'cart';
-      renderBagDrawer();
-      el.bagDrawer.showModal();
+      qvDirty = false;
+      addBtn.classList.remove('btn-primary');
+      addBtn.classList.add('btn-in-cart');
+      addBtn.textContent = '✓ View in Cart';
     });
     $('#qv-wa-btn').addEventListener('click', () => {
       orderSingleOnWhatsApp(p.id, state.qvQty, variantSel.value);
@@ -856,7 +896,7 @@
     }
 
     if (enriched.length === 0) {
-      el.bagTitle.textContent = 'Shopping Bag';
+      el.bagTitle.textContent = 'Shopping Cart';
       el.bagBody.innerHTML = `
         <div style="text-align:center;padding:3rem 1rem;display:grid;gap:0.85rem;justify-items:center;">
           <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--color-gold)" stroke-width="1.3" aria-hidden="true">
@@ -1045,6 +1085,7 @@
         state.bag = [];
         saveJson(STORAGE_KEYS.bag, state.bag);
         updateCounts();
+        syncCartButtons();
         state.bagStep = 'confirmed';
         renderBagDrawer();
         window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -1054,7 +1095,7 @@
     }
 
     // Step 1: Bag Review
-    el.bagTitle.textContent = `Shopping Bag (${enriched.reduce((s, r) => s + r.qty, 0)})`;
+    el.bagTitle.textContent = `Shopping Cart (${enriched.reduce((s, r) => s + r.qty, 0)})`;
     const freeLeft = Math.max(0, threshold - subtotal);
 
     el.bagBody.innerHTML = `
@@ -1214,11 +1255,8 @@
     el.wishlistCloseBtn.addEventListener('click', () => closeTopLayer(el.wishlistDrawer));
 
     el.productModalClose.addEventListener('click', () => closeTopLayer(el.productModal));
-    el.reelModalClose.addEventListener('click', () => closeTopLayer(el.reelModal));
-    el.reelModal.addEventListener('close', () => {
-      // Stop embedded media playback on close
-      el.reelViewerContent.innerHTML = '';
-    });
+    if (el.reelModalClose && el.reelModal) el.reelModalClose.addEventListener('click', () => closeTopLayer(el.reelModal));
+    if (el.reelModal) el.reelModal.addEventListener('close', () => { if (el.reelViewerContent) el.reelViewerContent.innerHTML = ''; });
 
     // Category tabs
     el.categoryTabs.addEventListener('click', (e) => {
@@ -1261,12 +1299,8 @@
     });
 
     // Reels carousel arrow scroll
-    el.reelsPrev.addEventListener('click', () => {
-      el.reelsTrack.scrollBy({ left: -310, behavior: 'smooth' });
-    });
-    el.reelsNext.addEventListener('click', () => {
-      el.reelsTrack.scrollBy({ left: 310, behavior: 'smooth' });
-    });
+    if (el.reelsPrev && el.reelsTrack) el.reelsPrev.addEventListener('click', () => el.reelsTrack.scrollBy({ left: -310, behavior: 'smooth' }));
+    if (el.reelsNext && el.reelsTrack) el.reelsNext.addEventListener('click', () => el.reelsTrack.scrollBy({ left: 310, behavior: 'smooth' }));
 
     // WhatsApp concierge triggers
     const openConcierge = (msg) => {
@@ -1308,6 +1342,18 @@
       const openProd = e.target.closest('[data-open-product]');
       if (openProd) {
         openProductModal(openProd.dataset.openProduct);
+        return;
+      }
+
+      const cartBtn = e.target.closest('[data-cart-btn]');
+      if (cartBtn) {
+        if (cartBtn.dataset.action === 'view-cart') {
+          state.bagStep = 'cart';
+          renderBagDrawer();
+          el.bagDrawer.showModal();
+        } else {
+          addToBag(cartBtn.dataset.cartBtn, 1);
+        }
         return;
       }
 
@@ -1372,6 +1418,24 @@
         updateBagQty(Number(bagInc.dataset.bagInc), 1);
         return;
       }
+      const vidToggle = e.target.closest('[data-toggle-video]');
+      if (vidToggle) {
+        const card = vidToggle.closest('.video-look-card');
+        const vid = card && card.querySelector('video');
+        if (vid) {
+          if (vid.paused) {
+            vid.play().catch(() => {});
+            vidToggle.textContent = '❚❚';
+            vidToggle.setAttribute('aria-label', 'Pause video');
+          } else {
+            vid.pause();
+            vidToggle.textContent = '▶';
+            vidToggle.setAttribute('aria-label', 'Play video');
+          }
+        }
+        return;
+      }
+
       const bagRem = e.target.closest('[data-bag-remove]');
       if (bagRem) {
         removeBagItem(Number(bagRem.dataset.bagRemove));
@@ -1384,6 +1448,15 @@
   async function init() {
     installDialogLightDismissFallback();
     initScrollReveals();
+    const rmq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncVideoMotion = (reduce) => {
+      $$('.video-look-card video').forEach((v) => {
+        if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
+        else { v.play().catch(() => {}); }
+      });
+    };
+    syncVideoMotion(rmq.matches);
+    rmq.addEventListener('change', (ev) => syncVideoMotion(ev.matches));
     bindEvents();
     updateCounts();
     const marqueeBar = $('#marquee-bar');

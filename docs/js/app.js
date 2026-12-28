@@ -144,9 +144,75 @@
         downOutside = isOutside(e, dialog);
       });
       dialog.addEventListener('pointerup', (e) => {
-        if (downOutside && isOutside(e, dialog)) dialog.close();
+        if (downOutside && isOutside(e, dialog)) closeTopLayer(dialog);
+      });
+      dialog.addEventListener('cancel', (e) => {
+        if (e.cancelable) { e.preventDefault(); closeTopLayer(dialog); }
       });
     }
+  }
+
+  // Top-Layer Exit Animation Helper (@starting-style + allow-discrete + fallback)
+  let supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit() {
+    return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+  }
+
+  async function closeTopLayer(dialog) {
+    if (!dialog || !dialog.open) return;
+    if (!supportsTopLayerExit()) {
+      dialog.setAttribute('data-closing', '');
+      const anims = dialog.getAnimations({ subtree: true });
+      if (anims.length > 0) {
+        await Promise.race([
+          Promise.allSettled(anims.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 600))
+        ]);
+      }
+      if (!dialog.hasAttribute('data-closing')) return;
+      dialog.removeAttribute('data-closing');
+    }
+    dialog.close();
+  }
+
+  // Smooth Scroll Reveal Observer (zero dependencies, 60fps compositor)
+  function initScrollReveals() {
+    document.documentElement.classList.add('js-ready');
+    const targets = $$('.reveal');
+    if (!targets.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      targets.forEach((t) => t.classList.add('is-visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const idx = Number(entry.target.dataset.revealIdx || 0);
+          entry.target.style.setProperty('--reveal-delay', `${Math.min(idx, 5) * 65}ms`);
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+    );
+    targets.forEach((t, i) => {
+      const siblingIdx = t.parentElement ? [...t.parentElement.children].indexOf(t) : i;
+      t.dataset.revealIdx = String(Math.max(0, siblingIdx));
+      io.observe(t);
+    });
   }
 
   // Bag & Wishlist State Helpers
@@ -333,12 +399,12 @@
 
     const slice = state.filtered.slice(0, state.visibleLimit);
     el.productGrid.innerHTML = slice
-      .map((p) => {
+      .map((p, idx) => {
         const saved = state.wishlist.includes(p.id);
         const badgeClass =
           p.badge === 'Limited Edition' || p.badge === 'Festive Favorite' ? 'product-badge is-ruby' : 'product-badge';
         return `
-          <article class="product-card">
+          <article class="product-card is-entering" style="--stagger:${Math.min(idx, 11) * 40}ms;">
             <div class="product-media">
               <button type="button" class="product-media-btn" data-open-product="${escapeHtml(p.id)}" aria-label="View details for ${escapeHtml(p.title)}">
                 <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)} — ${escapeHtml(p.collectionName)}" loading="lazy" width="${p.width || 640}" height="${p.height || 800}">
@@ -1128,7 +1194,7 @@
       el.mobileDrawer.showModal();
       el.mobileOpen.setAttribute('aria-expanded', 'true');
     });
-    el.mobileClose.addEventListener('click', () => el.mobileDrawer.close());
+    el.mobileClose.addEventListener('click', () => closeTopLayer(el.mobileDrawer));
     el.mobileDrawer.addEventListener('close', () => {
       el.mobileOpen.setAttribute('aria-expanded', 'false');
     });
@@ -1139,16 +1205,16 @@
       renderBagDrawer();
       el.bagDrawer.showModal();
     });
-    el.bagCloseBtn.addEventListener('click', () => el.bagDrawer.close());
+    el.bagCloseBtn.addEventListener('click', () => closeTopLayer(el.bagDrawer));
 
     el.wishlistOpenBtn.addEventListener('click', () => {
       renderWishlistDrawer();
       el.wishlistDrawer.showModal();
     });
-    el.wishlistCloseBtn.addEventListener('click', () => el.wishlistDrawer.close());
+    el.wishlistCloseBtn.addEventListener('click', () => closeTopLayer(el.wishlistDrawer));
 
-    el.productModalClose.addEventListener('click', () => el.productModal.close());
-    el.reelModalClose.addEventListener('click', () => el.reelModal.close());
+    el.productModalClose.addEventListener('click', () => closeTopLayer(el.productModal));
+    el.reelModalClose.addEventListener('click', () => closeTopLayer(el.reelModal));
     el.reelModal.addEventListener('close', () => {
       // Stop embedded media playback on close
       el.reelViewerContent.innerHTML = '';
@@ -1317,8 +1383,18 @@
   // Bootstrap
   async function init() {
     installDialogLightDismissFallback();
+    initScrollReveals();
     bindEvents();
     updateCounts();
+    const marqueeBar = $('#marquee-bar');
+    const marqueeBtn = $('#marquee-pause-btn');
+    if (marqueeBar && marqueeBtn) {
+      marqueeBtn.addEventListener('click', () => {
+        const paused = marqueeBar.classList.toggle('is-paused');
+        marqueeBtn.textContent = paused ? '▶' : '❚❚';
+        marqueeBtn.setAttribute('aria-label', paused ? 'Play marquee' : 'Pause marquee');
+      });
+    }
 
     try {
       const [cfgRes, colsRes, prodsRes, reelsRes] = await Promise.all([

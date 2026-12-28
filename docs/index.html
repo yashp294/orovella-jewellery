@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=5">
+  <link rel="stylesheet" href="./css/styles.css?v=7">
 </head>
 <body>
   <a href="#main-content" class="visually-hidden">Skip to main content</a>
@@ -19,11 +19,11 @@
   <!-- Announcement Bar -->
   <div class="announcement-bar" role="region" aria-label="Store announcements">
     <p>
-      <span>Complimentary Ribboned Gift Box on All Sets</span>
+      <span>Complimentary Gift Box on All Sets</span>
       <span aria-hidden="true">·</span>
-      <span>Instant WhatsApp Ordering</span>
+      <span class="ann-extra">Instant WhatsApp Ordering</span>
       <span aria-hidden="true">·</span>
-      <span>Free Pan-India Shipping Above ₹1,999</span>
+      <span class="ann-extra">Free Pan-India Shipping Above ₹1,999</span>
     </p>
   </div>
 
@@ -151,13 +151,13 @@
             Curated gifting suites, sculptural floral rings, luminous jade-marrow halos, diamond small hoops, and botanical brooches—crafted to make every outfit and occasion feel unforgettable. Order seamlessly in minutes via WhatsApp.
           </p>
           <div class="hero-ctas">
-            <a href="#shop" class="btn btn-primary">Explore Collection</a>
-            <a href="#reels" class="btn btn-outline">Watch Reels</a>
-            <button type="button" class="btn btn-whatsapp" id="hero-wa-btn">
+            <a href="#shop" class="btn btn-gold">Explore Collection</a>
+            <a href="#reels" class="btn btn-outline-light">Watch Reels</a>
+            <button type="button" class="hero-text-link" id="hero-wa-btn">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.5c-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1-1.4-1-2.6s.6-1.9.9-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.4-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.7-.1l1.8.9c.3.1.5.2.5.3 0 .2 0 .7-.2 1.3z"/>
               </svg>
-              Order on WhatsApp
+              WhatsApp Concierge <span aria-hidden="true">→</span>
             </button>
           </div>
           <div class="hero-meta" aria-label="Store highlights">
@@ -178,13 +178,15 @@
 
         <div class="hero-visual">
           <div class="hero-frame">
-            <img
-              src="./images/products/full-set-red-gold-01-lg.webp"
-              alt="OROVELLA Crimson Clover Gold Gift Set presented in a signature red ribboned gift box on ivory silk"
-              fetchpriority="high"
-              width="900"
-              height="1200"
-            >
+            <div class="hero-frame-inner">
+              <img
+                src="./images/products/full-set-red-gold-01-lg.webp"
+                alt="OROVELLA Crimson Clover Gold Gift Set presented in a signature red ribboned gift box on ivory silk"
+                fetchpriority="high"
+                width="900"
+                height="1200"
+              >
+            </div>
           </div>
           <button
             type="button"
@@ -207,10 +209,33 @@
       </div>
     </section>
 
+    <!-- Editorial Marquee Strip -->
+    <div class="marquee-bar" id="marquee-bar" aria-label="Collection highlights">
+      <div class="marquee-track">
+        <span>Signature Gift Boxes</span><span class="marquee-diamond" aria-hidden="true">✦</span>
+        <span>Statement Floral Rings</span><span class="marquee-diamond" aria-hidden="true">✦</span>
+        <span>Diamond Small Hoops</span><span class="marquee-diamond" aria-hidden="true">✦</span>
+        <span>Jade Marrow &amp; Pearl</span><span class="marquee-diamond" aria-hidden="true">✦</span>
+        <span>Botanical Brooches</span><span class="marquee-diamond" aria-hidden="true">✦</span>
+        <span>Direct WhatsApp Concierge</span><span class="marquee-diamond" aria-hidden="true">✦</span>
+        <span>Pan-India Insured Shipping</span><span class="marquee-diamond" aria-hidden="true">✦</span>
+      </div>
+      <div class="marquee-track" aria-hidden="true">
+        <span>Signature Gift Boxes</span><span class="marquee-diamond">✦</span>
+        <span>Statement Floral Rings</span><span class="marquee-diamond">✦</span>
+        <span>Diamond Small Hoops</span><span class="marquee-diamond">✦</span>
+        <span>Jade Marrow &amp; Pearl</span><span class="marquee-diamond">✦</span>
+        <span>Botanical Brooches</span><span class="marquee-diamond">✦</span>
+        <span>Direct WhatsApp Concierge</span><span class="marquee-diamond">✦</span>
+        <span>Pan-India Insured Shipping</span><span class="marquee-diamond">✦</span>
+      </div>
+      <button type="button" class="marquee-pause-btn" id="marquee-pause-btn" aria-label="Pause marquee">❚❚</button>
+    </div>
+
     <!-- Shop by Category -->
     <section class="section" aria-labelledby="categories-heading">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="section-kicker">Curated Departments</p>
             <h2 class="section-title" id="categories-heading">Shop by <em>Category</em></h2>
@@ -219,7 +244,7 @@
         </div>
 
         <div class="category-grid" id="category-showcase">
-          <button type="button" class="category-card" data-select-category="Gifting Sets">
+          <button type="button" class="category-card reveal" data-select-category="Gifting Sets">
             <div class="category-media">
               <img src="./images/products/full-set-flowers-01.webp" alt="Flowers Edition crimson floral gifting set in bow box" loading="lazy" width="640" height="800">
             </div>
@@ -229,7 +254,7 @@
             </div>
           </button>
 
-          <button type="button" class="category-card" data-select-category="Rings">
+          <button type="button" class="category-card reveal" data-select-category="Rings">
             <div class="category-media">
               <img src="./images/products/rings-statement-flower-01.webp" alt="Ruby Heart Bloom statement flower ring draped on ivory silk" loading="lazy" width="640" height="800">
             </div>
@@ -239,7 +264,7 @@
             </div>
           </button>
 
-          <button type="button" class="category-card" data-select-category="Earrings">
+          <button type="button" class="category-card reveal" data-select-category="Earrings">
             <div class="category-media">
               <img src="./images/products/earrings-diamond-hoops-01.webp" alt="Ruby Baguette diamond small hoops on emerald brand card" loading="lazy" width="640" height="800">
             </div>
@@ -249,7 +274,7 @@
             </div>
           </button>
 
-          <button type="button" class="category-card" data-select-category="Brooches">
+          <button type="button" class="category-card reveal" data-select-category="Brooches">
             <div class="category-media">
               <img src="./images/products/brooch-medium-01.webp" alt="Emerald Leaf and Pearl medium statement brooch" loading="lazy" width="640" height="800">
             </div>
@@ -265,7 +290,7 @@
     <!-- Full Interactive Shop Catalog -->
     <section class="section section-muted" id="shop" aria-labelledby="shop-heading">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="section-kicker">The Boutique Catalog</p>
             <h2 class="section-title" id="shop-heading">Discover <em>Every Piece</em></h2>
@@ -333,7 +358,7 @@
     <!-- Signature Emerald Gifting Feature Band -->
     <section class="gifting-band" aria-labelledby="gifting-heading">
       <div class="container">
-        <div class="gifting-card-frame">
+        <div class="gifting-card-frame reveal">
           <div class="gifting-grid">
             <div class="gifting-copy">
               <p class="section-kicker">The Art of Gifting</p>
@@ -366,7 +391,7 @@
     <!-- Instagram Reels & Videos Showcase -->
     <section class="section" id="reels" aria-labelledby="reels-heading">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="section-kicker">As Seen on Instagram · @orovella_</p>
             <h2 class="section-title" id="reels-heading">Reels &amp; <em>Styling Stories</em></h2>
@@ -413,25 +438,26 @@
         <div class="section-head center">
           <p class="section-kicker">The OROVELLA Promise</p>
           <h2 class="section-title" id="promises-heading">Crafted for <em>Effortless Ordering</em></h2>
+          <span class="ornament-divider" aria-hidden="true">✦</span>
         </div>
 
         <div class="pillars-grid">
-          <article class="pillar">
+          <article class="pillar reveal">
             <div class="pillar-num">01</div>
             <h3>Direct WhatsApp Checkout</h3>
             <p>No complicated accounts—add your favorite designs, fill your delivery details, and send your formatted order straight to our concierge on WhatsApp.</p>
           </article>
-          <article class="pillar">
+          <article class="pillar reveal">
             <div class="pillar-num">02</div>
             <h3>Signature Gift Presentation</h3>
             <p>Hoops ship on our emerald gold-foiled card, while every Full Set arrives nestled inside a ribboned keepsake box ready to present.</p>
           </article>
-          <article class="pillar">
+          <article class="pillar reveal">
             <div class="pillar-num">03</div>
             <h3>Pan-India Insured Dispatch</h3>
             <p>Carefully cushioned and tracked across India. Enjoy complimentary shipping on all orders of ₹1,999 and above (₹99 flat fee below).</p>
           </article>
-          <article class="pillar">
+          <article class="pillar reveal">
             <div class="pillar-num">04</div>
             <h3>Jewellery Care</h3>
             <p>Keep pieces away from direct perfume and moisture. Wipe gently with a soft dry cloth and store back in your OROVELLA box between wears.</p>
@@ -573,6 +599,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./js/config.js"></script>
-  <script src="./js/app.js?v=5" defer></script>
+  <script src="./js/app.js?v=7" defer></script>
 </body>
 </html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OROVELLA — Elevate the Everyday | Curated Fine Jewellery &amp; Gifting Sets</title>
+  <meta name="description" content="Shop OROVELLA's curated gifting sets, statement flower rings, jade marrow &amp; zircon rings, diamond small hoops, and botanical brooches. Direct WhatsApp ordering with pan-India delivery.">
+  <meta name="theme-color" content="#132a22">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css?v=5">
+</head>
+<body>
+  <a href="#main-content" class="visually-hidden">Skip to main content</a>
+
+  <!-- Announcement Bar -->
+  <div class="announcement-bar" role="region" aria-label="Store announcements">
+    <p>
+      <span>Complimentary Ribboned Gift Box on All Sets</span>
+      <span aria-hidden="true">·</span>
+      <span>Instant WhatsApp Ordering</span>
+      <span aria-hidden="true">·</span>
+      <span>Free Pan-India Shipping Above ₹1,999</span>
+    </p>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <!-- Left: Mobile Menu + Primary Nav -->
+      <div style="display:flex;align-items:center;">
+        <button
+          type="button"
+          class="icon-btn mobile-menu-btn"
+          id="mobile-menu-open"
+          aria-label="Open navigation menu"
+          aria-controls="mobile-nav-drawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h12"/>
+          </svg>
+        </button>
+
+        <nav class="header-nav" aria-label="Primary navigation">
+          <a href="#shop" data-nav-category="all">Shop All</a>
+          <a href="#shop" data-nav-category="Gifting Sets">Gifting Sets</a>
+          <a href="#shop" data-nav-category="Rings">Rings</a>
+          <a href="#shop" data-nav-category="Earrings">Earrings</a>
+          <a href="#shop" data-nav-category="Brooches">Brooches</a>
+          <a href="#reels">Reels</a>
+        </nav>
+      </div>
+
+      <!-- Center: OROVELLA Brand Mark -->
+      <a href="#top" class="brand-mark" aria-label="OROVELLA home">
+        <svg class="brand-emblem" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M24 3l4 6-4 5-4-5 4-6z"/>
+          <path d="M24 14c-3-4-9-6-13-4 1 6 5 11 13 13 8-2 12-7 13-13-4-2-10 0-13 4z"/>
+          <path d="M16 12c-4-2-9-1-12 2 2 6 8 9 20 9s18-3 20-9c-3-3-8-4-12-2"/>
+          <path d="M10 26h28"/>
+        </svg>
+        <span class="brand-wordmark">OROVELLA</span>
+        <span class="brand-tagline">Elevate the Everyday</span>
+      </a>
+
+      <!-- Right: Actions -->
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="header-search-toggle"
+          aria-label="Search jewellery"
+          aria-expanded="false"
+          aria-controls="header-search-panel"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="wishlist-open-btn"
+          aria-label="Open saved wishlist"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M12 20.5s-7-4.4-9.2-8.4C1 8.8 3.1 4.8 7 4.8c2.2 0 3.9 1.2 5 2.9 1.1-1.7 2.8-2.9 5-2.9 3.9 0 6 4 4.2 7.3C19 16.1 12 20.5 12 20.5z"/>
+          </svg>
+          <span class="count-badge" id="wishlist-count" data-count="0" aria-live="polite">0</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="bag-open-btn"
+          aria-label="Open shopping bag"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M6 8h12l1 12H5L6 8z"/>
+            <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span class="count-badge" id="bag-count" data-count="0" aria-live="polite">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Search Panel -->
+    <div class="header-search-panel" id="header-search-panel" hidden>
+      <div class="container">
+        <search>
+          <form class="header-search-form" id="header-search-form">
+            <label for="header-search-input" class="visually-hidden">Search by design, collection, or code</label>
+            <input
+              type="search"
+              id="header-search-input"
+              name="q"
+              placeholder="Search rings, hoops, brooches, gift sets, or code (e.g. ORV-SRG)..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+            >
+            <button type="submit" class="btn btn-primary btn-sm">Search</button>
+            <button type="button" class="icon-btn" id="header-search-close" aria-label="Close search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"/>
+              </svg>
+            </button>
+          </form>
+        </search>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" id="top" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">Signature Collection · 2026</span>
+          <h1 class="hero-title" id="hero-heading">
+            Fine Everyday Sparkle, <em>Ready to Gift.</em>
+          </h1>
+          <p class="hero-subtitle">
+            Curated gifting suites, sculptural floral rings, luminous jade-marrow halos, diamond small hoops, and botanical brooches—crafted to make every outfit and occasion feel unforgettable. Order seamlessly in minutes via WhatsApp.
+          </p>
+          <div class="hero-ctas">
+            <a href="#shop" class="btn btn-primary">Explore Collection</a>
+            <a href="#reels" class="btn btn-outline">Watch Reels</a>
+            <button type="button" class="btn btn-whatsapp" id="hero-wa-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.5c-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1-1.4-1-2.6s.6-1.9.9-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.4-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.7-.1l1.8.9c.3.1.5.2.5.3 0 .2 0 .7-.2 1.3z"/>
+              </svg>
+              Order on WhatsApp
+            </button>
+          </div>
+          <div class="hero-meta" aria-label="Store highlights">
+            <div class="hero-stat">
+              <strong>68 Designs</strong>
+              <span>13 Curated Lines</span>
+            </div>
+            <div class="hero-stat">
+              <strong>From ₹400</strong>
+              <span>Transparent Pricing</span>
+            </div>
+            <div class="hero-stat">
+              <strong>Gift Boxed</strong>
+              <span>Ribboned Presentation</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <img
+              src="./images/products/full-set-red-gold-01-lg.webp"
+              alt="OROVELLA Crimson Clover Gold Gift Set presented in a signature red ribboned gift box on ivory silk"
+              fetchpriority="high"
+              width="900"
+              height="1200"
+            >
+          </div>
+          <button
+            type="button"
+            class="hero-floating-card"
+            data-open-product="earrings-diamond-hoops-01"
+            aria-label="Quick view Ruby Baguette Pavé Hoops, ₹650"
+          >
+            <img
+              src="./images/products/earrings-diamond-hoops-01.webp"
+              alt="Ruby Baguette Pavé Hoops mounted on the signature emerald OROVELLA card"
+              width="320"
+              height="400"
+            >
+            <div class="hero-floating-caption">
+              <span>Ruby Hoops</span>
+              <span>₹650</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop by Category -->
+    <section class="section" aria-labelledby="categories-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Curated Departments</p>
+            <h2 class="section-title" id="categories-heading">Shop by <em>Category</em></h2>
+          </div>
+          <a href="#shop" class="text-link-btn" data-nav-category="all">Browse all 68 pieces</a>
+        </div>
+
+        <div class="category-grid" id="category-showcase">
+          <button type="button" class="category-card" data-select-category="Gifting Sets">
+            <div class="category-media">
+              <img src="./images/products/full-set-flowers-01.webp" alt="Flowers Edition crimson floral gifting set in bow box" loading="lazy" width="640" height="800">
+            </div>
+            <div class="category-info">
+              <h3>Gifting Sets</h3>
+              <span>14 designs · ₹1,500+</span>
+            </div>
+          </button>
+
+          <button type="button" class="category-card" data-select-category="Rings">
+            <div class="category-media">
+              <img src="./images/products/rings-statement-flower-01.webp" alt="Ruby Heart Bloom statement flower ring draped on ivory silk" loading="lazy" width="640" height="800">
+            </div>
+            <div class="category-info">
+              <h3>Rings</h3>
+              <span>34 designs · ₹400+</span>
+            </div>
+          </button>
+
+          <button type="button" class="category-card" data-select-category="Earrings">
+            <div class="category-media">
+              <img src="./images/products/earrings-diamond-hoops-01.webp" alt="Ruby Baguette diamond small hoops on emerald brand card" loading="lazy" width="640" height="800">
+            </div>
+            <div class="category-info">
+              <h3>Earrings</h3>
+              <span>5 designs · ₹650+</span>
+            </div>
+          </button>
+
+          <button type="button" class="category-card" data-select-category="Brooches">
+            <div class="category-media">
+              <img src="./images/products/brooch-medium-01.webp" alt="Emerald Leaf and Pearl medium statement brooch" loading="lazy" width="640" height="800">
+            </div>
+            <div class="category-info">
+              <h3>Brooches</h3>
+              <span>15 designs · ₹450+</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Interactive Shop Catalog -->
+    <section class="section section-muted" id="shop" aria-labelledby="shop-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">The Boutique Catalog</p>
+            <h2 class="section-title" id="shop-heading">Discover <em>Every Piece</em></h2>
+            <p class="section-desc">
+              Every piece carries a unique design code for effortless WhatsApp ordering—add items to your bag or tap the WhatsApp icon to enquire instantly.
+            </p>
+          </div>
+        </div>
+
+        <search class="shop-controls" aria-label="Filter and search products">
+          <div class="shop-toolbar">
+            <div class="category-tabs" id="category-tabs" role="group" aria-label="Category filter">
+              <button type="button" class="filter-tab" data-category="all" aria-pressed="true">All Pieces</button>
+              <button type="button" class="filter-tab" data-category="Gifting Sets" aria-pressed="false">Gifting Sets</button>
+              <button type="button" class="filter-tab" data-category="Rings" aria-pressed="false">Rings</button>
+              <button type="button" class="filter-tab" data-category="Earrings" aria-pressed="false">Earrings</button>
+              <button type="button" class="filter-tab" data-category="Brooches" aria-pressed="false">Brooches</button>
+            </div>
+
+            <div class="shop-search-sort">
+              <div class="search-inline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"/>
+                  <path d="m20 20-3.5-3.5"/>
+                </svg>
+                <label for="catalog-search" class="visually-hidden">Filter products</label>
+                <input
+                  type="search"
+                  id="catalog-search"
+                  placeholder="Search design or code…"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                >
+              </div>
+
+              <label for="catalog-sort" class="visually-hidden">Sort products</label>
+              <select id="catalog-sort" class="sort-select">
+                <option value="featured">Featured First</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name-asc">Name: A to Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="collection-chips" id="collection-chips" role="group" aria-label="Sub-collection filter"></div>
+
+          <div class="results-summary">
+            <span id="results-count" aria-live="polite">Loading collection…</span>
+            <button type="button" class="text-link-btn" id="clear-filters-btn" hidden>Reset filters</button>
+          </div>
+        </search>
+
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+
+        <div class="load-more-wrap" id="load-more-wrap" hidden>
+          <span class="load-more-progress" id="load-more-progress"></span>
+          <button type="button" class="btn btn-outline" id="load-more-btn">Show More Pieces</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signature Emerald Gifting Feature Band -->
+    <section class="gifting-band" aria-labelledby="gifting-heading">
+      <div class="container">
+        <div class="gifting-card-frame">
+          <div class="gifting-grid">
+            <div class="gifting-copy">
+              <p class="section-kicker">The Art of Gifting</p>
+              <h2 class="section-title" id="gifting-heading">Wrapped in Ribbon, <em>Ready to Cherish</em></h2>
+              <p>
+                Thoughtfully curated for birthdays, anniversaries, festive celebrations, or a spontaneous surprise. Every OROVELLA Full Set arrives inside a signature ribboned presentation box starting at ₹1,500.
+              </p>
+              <blockquote class="gifting-quote">
+                “Because the best gifts are the ones that make her feel beautiful, cherished, and unforgettable.”
+              </blockquote>
+              <div class="hero-ctas">
+                <a href="#shop" class="btn btn-gold" data-nav-category="Gifting Sets">Shop Gifting Sets</a>
+                <button type="button" class="btn btn-outline-light" id="custom-gift-wa-btn">Personalize on WhatsApp</button>
+              </div>
+            </div>
+
+            <div class="gifting-gallery">
+              <div class="gifting-photo">
+                <img src="./images/products/full-set-jade-pearl-01.webp" alt="Pearl Halo Filigree Gift Set in lavender ribboned box" loading="lazy" width="640" height="800">
+              </div>
+              <div class="gifting-photo">
+                <img src="./images/products/full-set-zircon-01.webp" alt="Blush Pink Zircon Royal Set in rose textured gift box" loading="lazy" width="640" height="800">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instagram Reels & Videos Showcase -->
+    <section class="section" id="reels" aria-labelledby="reels-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">As Seen on Instagram · @orovella_</p>
+            <h2 class="section-title" id="reels-heading">Reels &amp; <em>Styling Stories</em></h2>
+            <p class="section-desc">
+              See close-up sparkle, unboxing reveals, and saree-to-blazer styling ideas straight from our world. Tap any story to preview or watch directly on Instagram.
+            </p>
+          </div>
+          <div class="reels-header-actions">
+            <a
+              id="instagram-follow-link"
+              href="https://www.instagram.com/orovella_?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw=="
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline btn-sm"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+              </svg>
+              Follow @orovella_
+            </a>
+            <div class="reel-nav-btns" aria-label="Scroll reels">
+              <button type="button" class="reel-nav-btn" id="reels-prev" aria-label="Previous reels">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="reel-nav-btn" id="reels-next" aria-label="Next reels">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="featured-reels-grid" id="featured-reels-grid" aria-label="Embedded Instagram Reels"></div>
+
+        <div class="reels-track" id="reels-track" role="region" aria-label="OROVELLA Instagram Reels" tabindex="0"></div>
+        <div class="reels-dots" id="reels-dots" aria-label="Reel slides"></div>
+      </div>
+    </section>
+
+    <!-- Trust Pillars & Care -->
+    <section class="section section-muted" aria-labelledby="promises-heading">
+      <div class="container">
+        <div class="section-head center">
+          <p class="section-kicker">The OROVELLA Promise</p>
+          <h2 class="section-title" id="promises-heading">Crafted for <em>Effortless Ordering</em></h2>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar">
+            <div class="pillar-num">01</div>
+            <h3>Direct WhatsApp Checkout</h3>
+            <p>No complicated accounts—add your favorite designs, fill your delivery details, and send your formatted order straight to our concierge on WhatsApp.</p>
+          </article>
+          <article class="pillar">
+            <div class="pillar-num">02</div>
+            <h3>Signature Gift Presentation</h3>
+            <p>Hoops ship on our emerald gold-foiled card, while every Full Set arrives nestled inside a ribboned keepsake box ready to present.</p>
+          </article>
+          <article class="pillar">
+            <div class="pillar-num">03</div>
+            <h3>Pan-India Insured Dispatch</h3>
+            <p>Carefully cushioned and tracked across India. Enjoy complimentary shipping on all orders of ₹1,999 and above (₹99 flat fee below).</p>
+          </article>
+          <article class="pillar">
+            <div class="pillar-num">04</div>
+            <h3>Jewellery Care</h3>
+            <p>Keep pieces away from direct perfume and moisture. Wipe gently with a soft dry cloth and store back in your OROVELLA box between wears.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#top" class="brand-mark">
+            <svg class="brand-emblem" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M24 3l4 6-4 5-4-5 4-6z"/>
+              <path d="M24 14c-3-4-9-6-13-4 1 6 5 11 13 13 8-2 12-7 13-13-4-2-10 0-13 4z"/>
+              <path d="M16 12c-4-2-9-1-12 2 2 6 8 9 20 9s18-3 20-9c-3-3-8-4-12-2"/>
+              <path d="M10 26h28"/>
+            </svg>
+            <span class="brand-wordmark">OROVELLA</span>
+            <span class="brand-tagline">Elevate the Everyday</span>
+          </a>
+          <p>Curated jewellery and keepsake gifting sets designed to add quiet radiance to everyday elegance and special celebrations.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Shop</h3>
+          <ul class="footer-links">
+            <li><a href="#shop" data-nav-category="all">All Pieces (68)</a></li>
+            <li><a href="#shop" data-nav-category="Gifting Sets">Gifting Sets</a></li>
+            <li><a href="#shop" data-nav-category="Rings">Statement &amp; Zircon Rings</a></li>
+            <li><a href="#shop" data-nav-category="Earrings">Diamond Small Hoops</a></li>
+            <li><a href="#shop" data-nav-category="Brooches">Mini &amp; Medium Brooches</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <ul class="footer-links">
+            <li><a href="https://www.instagram.com/orovella_?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer">Instagram (@orovella_)</a></li>
+            <li><a href="#reels">Reels &amp; Styling Stories</a></li>
+            <li><button type="button" id="footer-wa-btn">WhatsApp Order Concierge</button></li>
+            <li><button type="button" id="footer-bag-btn">View Shopping Bag</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Ordering Notes</h3>
+          <ul class="footer-links">
+            <li><span>UPI / GPay · Bank Transfer · COD (on confirmation)</span></li>
+            <li><span>Free shipping above ₹1,999</span></li>
+            <li><span>Custom gift notes included at no cost</span></li>
+            <li><span>Pan-India insured delivery</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 OROVELLA. All rights reserved.</span>
+        <span>Crafted for effortless everyday sparkle.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Concierge Button -->
+  <button type="button" class="wa-float" id="wa-float-btn" aria-label="Chat and order on WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.5c-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1-1.4-1-2.6s.6-1.9.9-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.4-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.7-.1l1.8.9c.3.1.5.2.5.3 0 .2 0 .7-.2 1.3z"/>
+    </svg>
+    <span>WhatsApp Order</span>
+  </button>
+
+  <!-- Mobile Navigation Drawer (Native modal dialog) -->
+  <dialog id="mobile-nav-drawer" class="drawer-dialog drawer-left" closedby="any" aria-label="Navigation menu">
+    <div class="drawer-head">
+      <h2>Menu</h2>
+      <button type="button" class="icon-btn" id="mobile-menu-close" aria-label="Close navigation menu" autofocus>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <ul class="mobile-nav-list">
+        <li><a href="#shop" data-nav-category="all">Shop All <span>68</span></a></li>
+        <li><a href="#shop" data-nav-category="Gifting Sets">Gifting Sets <span>14</span></a></li>
+        <li><a href="#shop" data-nav-category="Rings">Rings <span>34</span></a></li>
+        <li><a href="#shop" data-nav-category="Earrings">Earrings <span>5</span></a></li>
+        <li><a href="#shop" data-nav-category="Brooches">Brooches <span>15</span></a></li>
+        <li><a href="#reels">Instagram Reels</a></li>
+      </ul>
+      <div style="margin-block-start:auto;display:grid;gap:0.65rem;">
+        <a href="https://www.instagram.com/orovella_?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Follow @orovella_</a>
+        <button type="button" class="btn btn-whatsapp" id="mobile-wa-btn">Order via WhatsApp</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Shopping Bag & WhatsApp Checkout Drawer -->
+  <dialog id="bag-drawer" class="drawer-dialog drawer-right" closedby="any" aria-labelledby="bag-drawer-title">
+    <div class="drawer-head">
+      <h2 id="bag-drawer-title">Shopping Bag</h2>
+      <button type="button" class="icon-btn" id="bag-close-btn" aria-label="Close shopping bag" autofocus>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="bag-body"></div>
+    <div class="drawer-foot" id="bag-foot"></div>
+  </dialog>
+
+  <!-- Wishlist Drawer -->
+  <dialog id="wishlist-drawer" class="drawer-dialog drawer-right" closedby="any" aria-labelledby="wishlist-drawer-title">
+    <div class="drawer-head">
+      <h2 id="wishlist-drawer-title">Saved Pieces</h2>
+      <button type="button" class="icon-btn" id="wishlist-close-btn" aria-label="Close wishlist" autofocus>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="wishlist-body"></div>
+  </dialog>
+
+  <!-- Product Quick-View Modal -->
+  <dialog id="product-modal" class="modal-dialog" closedby="any" aria-labelledby="qv-title">
+    <button type="button" class="modal-close-btn" id="product-modal-close" aria-label="Close product details" autofocus>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="quickview-layout" id="quickview-content"></div>
+  </dialog>
+
+  <!-- Instagram Reel Viewer Modal -->
+  <dialog id="reel-modal" class="modal-dialog reel-dialog" closedby="any" aria-labelledby="reel-modal-title">
+    <button type="button" class="modal-close-btn" id="reel-modal-close" aria-label="Close reel viewer" autofocus>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="reel-viewer" id="reel-viewer-content"></div>
+  </dialog>
+
+  <!-- Toast Status -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/app.js?v=5" defer></script>
+</body>
+</html>

@@ -10,7 +10,8 @@
   const STORAGE_KEYS = {
     bag: 'orovella_bag_v1',
     wishlist: 'orovella_wishlist_v1',
-    lastCustomer: 'orovella_customer_v1'
+    lastCustomer: 'orovella_customer_v1',
+    customReviews: 'orovella_reviews_v1'
   };
 
   const state = {
@@ -18,6 +19,7 @@
     products: [],
     collections: [],
     reels: [],
+    reviews: [],
     filtered: [],
     activeCategory: 'all',
     activeCollection: 'all',
@@ -218,10 +220,22 @@
   // Bag & Wishlist State Helpers
   function updateCounts() {
     const bagTotalQty = state.bag.reduce((sum, item) => sum + item.qty, 0);
+    const prevBag = Number(el.bagCount.dataset.count || 0);
+    const prevWish = Number(el.wishlistCount.dataset.count || 0);
     el.bagCount.textContent = bagTotalQty;
     el.bagCount.dataset.count = String(bagTotalQty);
+    if (bagTotalQty !== prevBag) {
+      el.bagCount.classList.remove('is-popping');
+      void el.bagCount.offsetWidth;
+      el.bagCount.classList.add('is-popping');
+    }
     el.wishlistCount.textContent = state.wishlist.length;
     el.wishlistCount.dataset.count = String(state.wishlist.length);
+    if (state.wishlist.length !== prevWish) {
+      el.wishlistCount.classList.remove('is-popping');
+      void el.wishlistCount.offsetWidth;
+      el.wishlistCount.classList.add('is-popping');
+    }
   }
 
   function getBagTotals() {
@@ -317,6 +331,9 @@
     $$(`[data-wishlist-id="${CSS.escape(productId)}"]`).forEach((btn) => {
       btn.setAttribute('aria-pressed', String(saved));
       btn.setAttribute('aria-label', saved ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`);
+      btn.classList.remove('is-popping');
+      void btn.offsetWidth;
+      btn.classList.add('is-popping');
     });
     showToast(saved ? `Saved "${product.title}"` : `Removed from saved pieces`);
     if (el.wishlistDrawer.open) renderWishlistDrawer();
@@ -855,6 +872,23 @@
       orderSingleOnWhatsApp(p.id, state.qvQty, variantSel.value);
     });
 
+    const qvStage = $('.quickview-media-stage', el.quickviewContent);
+    if (qvStage) {
+      qvStage.addEventListener('dblclick', () => {
+        if (!state.wishlist.includes(p.id)) toggleWishlist(p.id);
+        const burst = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        burst.setAttribute('viewBox', '0 0 24 24');
+        burst.setAttribute('fill', 'currentColor');
+        burst.setAttribute('class', 'qv-heart-flash');
+        burst.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M12 20.5s-7-4.4-9.2-8.4C1 8.8 3.1 4.8 7 4.8c2.2 0 3.9 1.2 5 2.9 1.1-1.7 2.8-2.9 5-2.9 3.9 0 6 4 4.2 7.3C19 16.1 12 20.5 12 20.5z');
+        burst.appendChild(path);
+        qvStage.appendChild(burst);
+        setTimeout(() => burst.remove(), 750);
+      });
+    }
+
     if (!el.productModal.open) {
       el.productModal.showModal();
     }
@@ -1195,13 +1229,29 @@
   // Event Wiring
   function bindEvents() {
     // Scroll shadow
+    const progressBar = $('#scroll-progress-bar');
+    const backToTop = $('#back-to-top-btn');
+    let scrollRaf = null;
     window.addEventListener(
       'scroll',
       () => {
-        el.header.classList.toggle('is-scrolled', window.scrollY > 12);
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = null;
+          const y = window.scrollY;
+          el.header.classList.toggle('is-scrolled', y > 12);
+          if (progressBar) {
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            progressBar.style.setProperty('--scroll-progress', String(Math.min(1, y / max)));
+          }
+          if (backToTop) backToTop.classList.toggle('is-visible', y > 520);
+        });
       },
       { passive: true }
     );
+    if (backToTop) {
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
 
     // Header search toggle
     el.searchToggle.addEventListener('click', () => {
@@ -1445,6 +1495,133 @@
     });
   }
 
+  // Customer Reviews Carousel & Share-a-Note Modal
+  function renderReviews() {
+    const track = $('#reviews-track');
+    const dotsWrap = $('#reviews-dots');
+    const pill = $('.reviews-rating-pill');
+    if (!track || !state.reviews.length) return;
+
+    const avg = (state.reviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / state.reviews.length).toFixed(1);
+    if (pill) {
+      pill.innerHTML = `<span class="reviews-stars" aria-hidden="true">★★★★★</span><strong>${escapeHtml(avg)}</strong><span>· ${state.reviews.length} Client ${state.reviews.length === 1 ? 'Note' : 'Notes'}</span>`;
+    }
+
+    track.innerHTML = state.reviews
+      .map((r) => {
+        const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
+        const emptyStars = '☆'.repeat(5 - Math.max(1, Math.min(5, Number(r.rating) || 5)));
+        const initial = String(r.name || 'O').trim().charAt(0).toUpperCase();
+        const productBtn = r.productId && getProductById(r.productId)
+          ? `<button type="button" class="review-product-link" data-open-product="${escapeHtml(r.productId)}">View ${escapeHtml(r.productLabel || 'Piece')} →</button>`
+          : `<span class="review-product-link">${escapeHtml(r.productLabel || 'OROVELLA Piece')}</span>`;
+        return `
+          <article class="review-card">
+            <div class="reviews-stars" aria-label="${Number(r.rating) || 5} out of 5 stars">${stars}${emptyStars}</div>
+            <p class="review-text">“${escapeHtml(r.text)}”</p>
+            ${productBtn}
+            <div class="review-author">
+              <span class="review-avatar" aria-hidden="true">${escapeHtml(initial)}</span>
+              <div>
+                <strong>${escapeHtml(r.name)}</strong>
+                <span>${escapeHtml([r.city, r.date].filter(Boolean).join(' · '))}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    if (dotsWrap) {
+      dotsWrap.innerHTML = state.reviews
+        .map(
+          (r, i) =>
+            `<button type="button" class="review-dot${i === 0 ? ' active' : ''}" data-review-dot="${i}" aria-label="Show review from ${escapeHtml(r.name)}"></button>`
+        )
+        .join('');
+      const cards = $$('.review-card', track);
+      const dots = $$('.review-dot', dotsWrap);
+      const syncDots = () => {
+        let best = 0;
+        let minD = Infinity;
+        cards.forEach((c, i) => {
+          const d = Math.abs(track.scrollLeft - c.offsetLeft);
+          if (d < minD) { minD = d; best = i; }
+        });
+        dots.forEach((dot, i) => dot.classList.toggle('active', i === best));
+      };
+      track.addEventListener('scroll', syncDots, { passive: true });
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const card = cards[Number(dot.dataset.reviewDot)];
+          if (card) track.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+        });
+      });
+    }
+  }
+
+  function initReviewControls() {
+    const track = $('#reviews-track');
+    const prev = $('#reviews-prev');
+    const next = $('#reviews-next');
+    const openBtn = $('#open-review-modal-btn');
+    const modal = $('#review-modal');
+    const closeBtn = $('#review-modal-close');
+    const form = $('#review-form');
+    const errBox = $('#review-error');
+
+    if (prev && track) prev.addEventListener('click', () => track.scrollBy({ left: -360, behavior: 'smooth' }));
+    if (next && track) next.addEventListener('click', () => track.scrollBy({ left: 360, behavior: 'smooth' }));
+    if (openBtn && modal) openBtn.addEventListener('click', () => modal.showModal());
+    if (closeBtn && modal) closeBtn.addEventListener('click', () => closeTopLayer(modal));
+
+    if (form && modal) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (errBox) errBox.hidden = true;
+        if (!form.checkValidity()) {
+          if (errBox) {
+            errBox.textContent = 'Please add your name and a short review before submitting.';
+            errBox.hidden = false;
+          }
+          const first = form.querySelector(':invalid');
+          if (first) first.focus();
+          return;
+        }
+        const fd = new FormData(form);
+        const now = new Date();
+        const month = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+        const newRev = {
+          id: `rev-user-${Date.now()}`,
+          name: String(fd.get('name')).trim(),
+          city: String(fd.get('city') || 'India').trim(),
+          rating: Number(fd.get('rating')) || 5,
+          productId: '',
+          productLabel: String(fd.get('productLabel') || 'OROVELLA Piece'),
+          date: month,
+          text: String(fd.get('text')).trim()
+        };
+        const savedList = loadJson(STORAGE_KEYS.customReviews, []);
+        savedList.unshift(newRev);
+        saveJson(STORAGE_KEYS.customReviews, savedList);
+        state.reviews.unshift(newRev);
+        renderReviews();
+        form.reset();
+        closeTopLayer(modal);
+        showToast('Thank you for your lovely review!');
+        const msg = [
+          `*NEW CUSTOMER REVIEW — OROVELLA*`,
+          `Rating: ${'★'.repeat(newRev.rating)} (${newRev.rating}/5)`,
+          `Name: ${newRev.name}${newRev.city ? ` (${newRev.city})` : ''}`,
+          `Piece: ${newRev.productLabel}`,
+          ``,
+          `"${newRev.text}"`
+        ].join('\n');
+        window.open(buildWhatsAppUrl(msg), '_blank', 'noopener,noreferrer');
+      });
+    }
+  }
+
   // Bootstrap
   async function init() {
     installDialogLightDismissFallback();
@@ -1459,6 +1636,7 @@
     syncVideoMotion(rmq.matches);
     rmq.addEventListener('change', (ev) => syncVideoMotion(ev.matches));
     bindEvents();
+    initReviewControls();
     updateCounts();
     const marqueeBar = $('#marquee-bar');
     const marqueeBtn = $('#marquee-pause-btn');
@@ -1471,17 +1649,21 @@
     }
 
     try {
-      const [cfgRes, colsRes, prodsRes, reelsRes] = await Promise.all([
+      const [cfgRes, colsRes, prodsRes, reelsRes, revRes] = await Promise.all([
         fetch('./data/config.json'),
         fetch('./data/collections.json'),
         fetch('./data/products.json'),
-        fetch('./data/reels.json')
+        fetch('./data/reels.json'),
+        fetch('./data/reviews.json')
       ]);
 
       if (cfgRes.ok) state.config = await cfgRes.json();
       if (colsRes.ok) state.collections = await colsRes.json();
       if (prodsRes.ok) state.products = await prodsRes.json();
       if (reelsRes.ok) state.reels = await reelsRes.json();
+      const baseReviews = revRes.ok ? await revRes.json() : [];
+      const customReviews = loadJson(STORAGE_KEYS.customReviews, []);
+      state.reviews = [...customReviews, ...baseReviews];
 
       // Update dynamic Instagram links from config
       const followLink = $('#instagram-follow-link');
@@ -1490,6 +1672,7 @@
       renderCollectionChips();
       applyFilters();
       renderReels();
+      renderReviews();
     } catch (err) {
       el.resultsCount.textContent = 'Unable to load catalog right now.';
       console.error('Failed to initialize OROVELLA storefront:', err);

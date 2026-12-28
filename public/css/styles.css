@@ -1728,3 +1728,280 @@ dialog[open]:not([data-closing])::backdrop {
   .hero-ctas .btn { min-block-size: 42px; padding-inline: 1.25rem; }
   .drawer-dialog.drawer-right, .drawer-dialog.drawer-left { border-radius: 0; }
 }
+
+/* ==========================================================================
+   Micro-Animations, Scroll Progress & Tactile Gestures
+   ========================================================================== */
+
+.scroll-progress-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background: linear-gradient(90deg, var(--color-emerald) 0%, var(--color-rose) 65%, var(--color-rose-light) 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+  z-index: 2;
+  transition: transform 0.08s linear;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.38); }
+  72% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.34) rotate(-6deg); }
+  70% { transform: scale(0.94) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes conciergeHalo {
+  0% { box-shadow: 0 14px 36px rgba(2, 64, 47, 0.34), 0 0 0 0 rgba(212, 154, 138, 0.45); }
+  70% { box-shadow: 0 14px 36px rgba(2, 64, 47, 0.34), 0 0 0 12px rgba(212, 154, 138, 0); }
+  100% { box-shadow: 0 14px 36px rgba(2, 64, 47, 0.34), 0 0 0 0 rgba(212, 154, 138, 0); }
+}
+
+@keyframes heartBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  25% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.18); }
+  100% { opacity: 0; transform: translate(-50%, -58%) scale(1.45); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .count-badge.is-popping { animation: badgePop 0.46s var(--ease-silk); }
+  .wishlist-toggle.is-popping svg { animation: heartPop 0.45s var(--ease-silk); }
+  .wa-float { animation: conciergeHalo 4.8s ease-out infinite; }
+  .ornament-divider { transition: transform 0.5s var(--ease-silk); }
+  .ornament-divider:hover { transform: scale(1.08); }
+}
+
+.qv-heart-flash {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: 4;
+  inline-size: 76px;
+  block-size: 76px;
+  color: #FFFFFF;
+  filter: drop-shadow(0 6px 20px rgba(2, 64, 47, 0.42));
+  pointer-events: none;
+  animation: heartBurst 0.72s var(--ease-silk) forwards;
+}
+
+/* Back-to-Top Floating Gesture Button */
+.back-to-top {
+  position: fixed;
+  inset-block-end: 1.45rem;
+  inset-inline-start: 1.45rem;
+  z-index: 34;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: rgba(250, 247, 245, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--color-rose-border);
+  color: var(--color-emerald);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(2, 64, 47, 0.14);
+  opacity: 0;
+  transform: translateY(14px) scale(0.92);
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-silk), transform 0.35s var(--ease-silk), background-color 0.25s, color 0.25s;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.back-to-top:hover {
+  background: var(--color-emerald);
+  color: #FFFFFF;
+  border-color: var(--color-emerald);
+  transform: translateY(-3px);
+}
+
+/* ==========================================================================
+   Customer Reviews Carousel & Cards
+   ========================================================================== */
+
+.reviews-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.reviews-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.46rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  border: 1px solid var(--color-rose-border);
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  box-shadow: var(--shadow-soft);
+}
+.reviews-rating-pill strong { color: var(--color-emerald); }
+.reviews-stars {
+  color: var(--color-rose-deep);
+  letter-spacing: 0.08em;
+  font-size: 0.88rem;
+}
+
+.reviews-carousel-wrap { display: flex; flex-direction: column; gap: 1.35rem; }
+
+.reviews-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2.8rem) / 3);
+  gap: 1.4rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block: 0.35rem 0.75rem;
+  scrollbar-width: none;
+}
+.reviews-track::-webkit-scrollbar { display: none; }
+
+.review-card {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  padding: 1.7rem 1.55rem 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid rgba(212, 154, 138, 0.28);
+  box-shadow: var(--shadow-soft);
+  position: relative;
+  transition: transform 0.45s var(--ease-silk), box-shadow 0.45s var(--ease-silk), border-color 0.3s;
+}
+.review-card::before {
+  content: '“';
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-end: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: 4rem;
+  line-height: 1;
+  color: rgba(212, 154, 138, 0.22);
+  pointer-events: none;
+}
+.review-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--color-rose);
+  box-shadow: var(--shadow-card);
+}
+
+.review-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  flex: 1;
+}
+
+.review-product-link {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-emerald);
+  background: var(--color-blush-soft);
+  border: 1px solid var(--color-rose-border);
+  border-radius: var(--radius-pill);
+  padding: 0.3rem 0.78rem;
+  transition: background-color 0.25s, color 0.25s, transform 0.2s;
+}
+.review-product-link:hover {
+  background: var(--color-emerald);
+  border-color: var(--color-emerald);
+  color: #FFFFFF;
+  transform: translateX(2px);
+}
+
+.review-author {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block-start: 0.85rem;
+  border-block-start: 1px solid rgba(212, 154, 138, 0.2);
+}
+
+.review-avatar {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #062119, var(--color-emerald));
+  color: var(--color-rose-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.review-author strong { display: block; font-size: 0.86rem; color: var(--color-ink); line-height: 1.2; }
+.review-author span { font-size: 0.73rem; color: var(--color-muted); }
+
+.reviews-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+.review-nav-btn {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-rose-border);
+  color: var(--color-emerald);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.25s, color 0.25s, transform 0.25s;
+}
+.review-nav-btn:hover { background: var(--color-emerald); color: #FFFFFF; border-color: var(--color-emerald); transform: scale(1.06); }
+
+.reviews-dots { display: flex; align-items: center; gap: 0.45rem; }
+.review-dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 999px;
+  background: rgba(212, 154, 138, 0.45);
+  transition: width 0.35s var(--ease-silk), background-color 0.25s;
+}
+.review-dot.active { background: var(--color-emerald); inline-size: 22px; }
+
+/* Review Modal */
+.review-modal-dialog {
+  max-inline-size: min(520px, 94dvw);
+}
+.review-modal-body {
+  padding: clamp(1.6rem, 3.5vw, 2.3rem);
+  overflow-y: auto;
+  max-block-size: 88dvh;
+}
+
+@media (max-width: 1020px) {
+  .reviews-track { grid-auto-columns: calc((100% - 1.4rem) / 2); }
+}
+
+@media (max-width: 640px) {
+  .reviews-track { grid-auto-columns: 88%; }
+  .back-to-top { inset-block-end: 1.2rem; inset-inline-start: 1rem; inline-size: 40px; block-size: 40px; }
+}

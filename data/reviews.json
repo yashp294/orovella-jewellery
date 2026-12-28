@@ -1,0 +1,62 @@
+[
+  {
+    "id": "rev-1",
+    "name": "Priya Kulkarni",
+    "city": "Pune",
+    "rating": 5,
+    "productId": "full-set-red-gold-01",
+    "productLabel": "Crimson Clover Gold Gift Set",
+    "date": "December 2026",
+    "text": "The ribboned gift box looked straight out of a boutique! Ordered on WhatsApp in two minutes and it arrived safely cushioned. My sister absolutely adored the ruby clover pendant."
+  },
+  {
+    "id": "rev-2",
+    "name": "Meera Deshmukh",
+    "city": "Mumbai",
+    "rating": 5,
+    "productId": "earrings-diamond-hoops-01",
+    "productLabel": "Ruby Baguette Pavé Hoops",
+    "date": "November 2026",
+    "text": "Lightweight enough for all-day office wear yet sparkly enough for dinner plans. The signature emerald card packaging made unboxing feel genuinely special."
+  },
+  {
+    "id": "rev-3",
+    "name": "Snehal Joshi",
+    "city": "Bengaluru",
+    "rating": 5,
+    "productId": "rings-statement-flower-01",
+    "productLabel": "Ruby Heart Bloom Ring",
+    "date": "November 2026",
+    "text": "The floral petal detailing catches light so beautifully! Got three compliments at a wedding sangeet the very first evening I wore it. Great value for ₹950."
+  },
+  {
+    "id": "rev-4",
+    "name": "Aarohi Nair",
+    "city": "Hyderabad",
+    "rating": 5,
+    "productId": "brooch-medium-01",
+    "productLabel": "Emerald Leaf & Pearl Spray Brooch",
+    "date": "October 2026",
+    "text": "Pinned this emerald leaf brooch onto an ivory silk saree and it elevated the entire drape. Clasp feels sturdy and the pearl drop finish looks far pricier."
+  },
+  {
+    "id": "rev-5",
+    "name": "Ritika Malhotra",
+    "city": "New Delhi",
+    "rating": 5,
+    "productId": "full-set-jade-pearl-01",
+    "productLabel": "Pearl Halo Filigree Gift Set",
+    "date": "October 2026",
+    "text": "Smooth WhatsApp concierge experience—they helped me pick a matching gift set for my mom's anniversary and even included a handwritten note inside the box."
+  },
+  {
+    "id": "rev-6",
+    "name": "Kavya Shetty",
+    "city": "Thane",
+    "rating": 5,
+    "productId": "rings-jade-marrow-01",
+    "productLabel": "Moonlit Jade Halo Ring",
+    "date": "September 2026",
+    "text": "Subtle, serene, and so elegant on the hand. The translucent jade-marrow center with the crystal halo feels timeless without being overly loud."
+  }
+]

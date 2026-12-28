@@ -197,7 +197,7 @@ a { color: inherit; text-decoration: none; }
    ========================================================================== */
 
 .announcement-bar {
-  background: var(--color-forest);
+  background: #02120E;
   color: var(--color-rose-light);
   min-block-size: 35px;
   display: flex;
@@ -516,10 +516,13 @@ a { color: inherit; text-decoration: none; }
 
 .hero {
   position: relative;
-  background: linear-gradient(155deg, var(--color-emerald) 0%, #034f39 58%, var(--color-forest) 100%);
+  background:
+    radial-gradient(ellipse 65% 75% at 18% 85%, rgba(4, 99, 72, 0.22) 0%, transparent 65%),
+    linear-gradient(155deg, #062119 0%, #041913 54%, #02120E 100%);
   color: var(--color-alabaster);
-  padding-block: clamp(2.1rem, 4.2vw, 3.6rem) clamp(2.8rem, 5vw, 4.25rem);
+  padding-block: clamp(2.1rem, 4.2vw, 3.6rem) clamp(2.6rem, 4.8vw, 4rem);
   overflow: clip;
+  border-block-end: 1px solid rgba(212, 154, 138, 0.24);
 }
 
 .hero::before {
@@ -530,7 +533,7 @@ a { color: inherit; text-decoration: none; }
   inline-size: min(680px, 75vw);
   block-size: min(680px, 75vw);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(212, 154, 138, 0.26) 0%, rgba(212, 154, 138, 0.04) 48%, transparent 72%);
+  background: radial-gradient(circle, rgba(212, 154, 138, 0.18) 0%, rgba(212, 154, 138, 0.04) 48%, transparent 72%);
   pointer-events: none;
 }
 
@@ -642,11 +645,11 @@ a { color: inherit; text-decoration: none; }
   inset-inline-start: 0;
   inset-block-end: clamp(0.85rem, 2.5vw, 1.85rem);
   inline-size: clamp(136px, 29%, 170px);
-  background: var(--color-forest);
+  background: #041B15;
   color: var(--color-alabaster);
   padding: 8px;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-rose);
+  border: 1px solid rgba(212, 154, 138, 0.72);
   box-shadow: var(--shadow-jewel);
   display: flex;
   flex-direction: column;
@@ -1106,8 +1109,9 @@ a { color: inherit; text-decoration: none; }
 .gifting-card-frame {
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(circle at 85% 20%, rgba(212, 154, 138, 0.24) 0%, transparent 55%),
-    linear-gradient(145deg, var(--color-emerald) 0%, var(--color-forest) 100%);
+    radial-gradient(circle at 85% 20%, rgba(212, 154, 138, 0.16) 0%, transparent 55%),
+    radial-gradient(circle at 12% 85%, rgba(4, 99, 72, 0.2) 0%, transparent 60%),
+    linear-gradient(145deg, #062119 0%, #02120E 100%);
   color: var(--color-alabaster);
   border: 1px solid rgba(212, 154, 138, 0.35);
   padding: clamp(2rem, 4.5vw, 3.75rem);
@@ -1294,7 +1298,7 @@ a { color: inherit; text-decoration: none; }
    ========================================================================== */
 
 .site-footer {
-  background: var(--color-forest);
+  background: #02120E;
   color: var(--color-alabaster);
   padding-block: clamp(3.5rem, 5.5vw, 5rem) 2rem;
   border-block-start: 2px solid var(--color-rose);
@@ -1574,11 +1578,21 @@ dialog[open]:not([data-closing])::backdrop {
 
 .quickview-media {
   position: relative;
-  background: var(--color-blush);
-  min-block-size: 420px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-blush-soft);
+  border-inline-end: 1px solid rgba(212, 154, 138, 0.24);
+  min-inline-size: 0;
   overflow: clip;
 }
-.quickview-media img {
+.quickview-media-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 360px;
+  background: var(--color-blush);
+  overflow: clip;
+}
+.quickview-media-stage img {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -1588,23 +1602,40 @@ dialog[open]:not([data-closing])::backdrop {
   display: block;
 }
 
-.quickview-details {
-  padding: clamp(1.5rem, 3vw, 2.5rem);
-  padding-block-start: 2rem;
+.quickview-related-dock {
+  background: var(--color-surface);
+  border-block-start: 1px solid rgba(212, 154, 138, 0.28);
+  padding: 0.85rem 1.15rem 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.5rem;
+}
+.quickview-related-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.quickview-details {
+  padding: clamp(1.35rem, 2.8vw, 2.25rem);
+  padding-block-start: 1.9rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8rem;
   overflow-y: auto;
   background: var(--color-alabaster);
 }
 .quickview-details .product-meta { padding-inline-end: 3.1rem; }
-.quickview-details h1 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.7rem, 2.8vw, 2.3rem); font-weight: 500; line-height: 1.12; color: var(--color-emerald); }
+.quickview-details h1 { margin: 0; font-family: var(--font-serif); font-size: clamp(1.65rem, 2.6vw, 2.25rem); font-weight: 500; line-height: 1.12; color: var(--color-emerald); }
 .quickview-price { display: flex; align-items: baseline; gap: 0.75rem; }
-.quickview-price strong { font-size: 1.4rem; color: var(--color-emerald); font-variant-numeric: tabular-nums; }
-.quickview-desc { margin: 0; font-size: 0.9rem; color: var(--color-ink); line-height: 1.68; }
-.highlights-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; font-size: 0.83rem; color: var(--color-muted); }
+.quickview-price strong { font-size: 1.38rem; color: var(--color-emerald); font-variant-numeric: tabular-nums; }
+.quickview-desc { margin: 0; font-size: 0.89rem; color: var(--color-ink); line-height: 1.65; }
+.highlights-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.36rem; font-size: 0.82rem; color: var(--color-muted); }
 .highlights-list li { display: flex; align-items: center; gap: 0.55rem; }
-.highlights-list li::before { content: '✦'; color: var(--color-rose-deep); font-size: 0.7rem; }
+.highlights-list li::before { content: '✦'; color: var(--color-rose-deep); font-size: 0.68rem; }
 
 .qv-controls-row {
   display: grid;
@@ -1614,10 +1645,28 @@ dialog[open]:not([data-closing])::backdrop {
   margin-block-start: 0.25rem;
 }
 .qv-controls-row .qty-stepper { inline-size: 100%; block-size: 44px; }
+.qv-actions-stack { display: grid; gap: 0.6rem; margin-block-start: 0.35rem; }
 
-.related-thumbs { display: flex; gap: 0.5rem; overflow-x: auto; padding-block-start: 0.4rem; }
-.related-thumb { flex: 0 0 58px; block-size: 72px; border-radius: var(--radius-sm); border: 1.5px solid var(--color-border); overflow: clip; padding: 0; transition: border-color 0.2s; }
-.related-thumb.is-current, .related-thumb:hover { border-color: var(--color-rose-deep); }
+.related-thumbs {
+  display: flex;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding-block-end: 0.3rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rose) transparent;
+}
+.related-thumb {
+  flex: 0 0 58px;
+  block-size: 68px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  box-shadow: 0 0 0 1px rgba(212, 154, 138, 0.28);
+  overflow: clip;
+  padding: 0;
+  transition: border-color 0.2s, transform 0.25s var(--ease-silk), box-shadow 0.2s;
+}
+.related-thumb:hover { transform: translateY(-2px); border-color: var(--color-rose); }
+.related-thumb.is-current { border-color: var(--color-emerald); box-shadow: 0 0 0 2px rgba(4, 99, 72, 0.16); }
 .related-thumb img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 
 /* Toast */
@@ -1660,7 +1709,8 @@ dialog[open]:not([data-closing])::backdrop {
   .hero-frame img { max-block-size: 360px; }
   .hero-floating-card { inset-inline-start: 0.5rem; inset-block-end: 0.75rem; inline-size: 120px; }
   .gifting-photo:last-child { transform: none; }
-  .quickview-media { min-block-size: 320px; aspect-ratio: 4 / 5; max-block-size: 52dvh; }
+  .quickview-media { border-inline-end: 0; border-block-end: 1px solid rgba(212, 154, 138, 0.24); }
+  .quickview-media-stage { min-block-size: 280px; aspect-ratio: 4 / 5; max-block-size: 46dvh; }
   .quickview-details .product-meta { padding-inline-end: 0; }
 }
 

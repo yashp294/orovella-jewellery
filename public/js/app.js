@@ -729,7 +729,29 @@
 
     el.quickviewContent.innerHTML = `
       <div class="quickview-media">
-        <img src="${escapeHtml(p.imageLarge || p.image)}" alt="${escapeHtml(p.title)}" width="900" height="1200">
+        <div class="quickview-media-stage">
+          <img src="${escapeHtml(p.imageLarge || p.image)}" alt="${escapeHtml(p.title)}" width="900" height="1200">
+        </div>
+        ${
+          siblings.length > 1
+            ? `
+          <div class="quickview-related-dock">
+            <span class="quickview-related-label">More from ${escapeHtml(p.collectionName)}</span>
+            <div class="related-thumbs">
+              ${siblings
+                .map(
+                  (sib) => `
+                  <button type="button" class="related-thumb${sib.id === p.id ? ' is-current' : ''}" data-open-product="${escapeHtml(sib.id)}" aria-label="View ${escapeHtml(sib.title)}">
+                    <img src="${escapeHtml(sib.image)}" alt="${escapeHtml(sib.title)}" loading="lazy">
+                  </button>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+        `
+            : ''
+        }
       </div>
       <div class="quickview-details">
         <div class="product-meta">
@@ -771,7 +793,7 @@
           </div>
         </div>
 
-        <div style="display:grid;gap:0.6rem;margin-block-start:0.4rem;">
+        <div class="qv-actions-stack">
           <button type="button" class="btn ${isInBag(p.id) ? 'btn-in-cart' : 'btn-primary'}" id="qv-add-bag">${isInBag(p.id) ? '✓ View in Cart' : `Add to Cart — ${formatINR(p.price)}`}</button>
           <div style="display:grid;grid-template-columns:1fr auto;gap:0.55rem;">
             <button type="button" class="btn btn-whatsapp" id="qv-wa-btn">Order Immediately on WhatsApp</button>
@@ -789,27 +811,6 @@
             </button>
           </div>
         </div>
-
-        ${
-          siblings.length > 1
-            ? `
-          <div style="margin-block-start:0.6rem;border-block-start:1px solid var(--color-border);padding-block-start:0.85rem;">
-            <span style="font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-muted);font-weight:600;">More from ${escapeHtml(p.collectionName)}</span>
-            <div class="related-thumbs">
-              ${siblings
-                .map(
-                  (sib) => `
-                  <button type="button" class="related-thumb${sib.id === p.id ? ' is-current' : ''}" data-open-product="${escapeHtml(sib.id)}" aria-label="View ${escapeHtml(sib.title)}">
-                    <img src="${escapeHtml(sib.image)}" alt="${escapeHtml(sib.title)}" loading="lazy">
-                  </button>
-                `
-                )
-                .join('')}
-            </div>
-          </div>
-        `
-            : ''
-        }
       </div>
     `;
 

@@ -238,12 +238,30 @@
     }
   }
 
+  function getProductStatus(p) {
+    if (!p) return 'in_stock';
+    if (p.status === 'out_of_stock' || p.status === 'coming_soon' || p.status === 'in_stock') {
+      return p.status;
+    }
+    return p.inStock === false ? 'out_of_stock' : 'in_stock';
+  }
+
+  function getStatusLabel(status) {
+    if (status === 'out_of_stock') return 'Out of Stock';
+    if (status === 'coming_soon') return 'Coming Soon';
+    return 'In Stock';
+  }
+
+  function isStaticHosting() {
+    return location.hostname.endsWith('github.io') || location.protocol === 'file:';
+  }
+
   function getBagTotals() {
     let subtotal = 0;
     const enriched = state.bag
       .map((item) => {
         const product = getProductById(item.id);
-        if (!product) return null;
+        if (!product || getProductStatus(product) !== 'in_stock') return null;
         const lineTotal = product.price * item.qty;
         subtotal += lineTotal;
         return { ...item, product, lineTotal };
@@ -258,6 +276,15 @@
   function addToBag(productId, qty = 1, variant = '') {
     const product = getProductById(productId);
     if (!product) return;
+    const status = getProductStatus(product);
+    if (status !== 'in_stock') {
+      showToast(
+        status === 'coming_soon'
+          ? `"${product.title}" is coming soon — tap Pre-Book on WhatsApp`
+          : `"${product.title}" is currently out of stock — tap Notify Me`
+      );
+      return;
+    }
     const existing = state.bag.find((i) => i.id === productId && (i.variant || '') === (variant || ''));
     if (existing) {
       existing.qty = Math.min(20, existing.qty + qty);
@@ -343,17 +370,31 @@
   function orderSingleOnWhatsApp(productId, qty = 1, variant = '') {
     const p = getProductById(productId);
     if (!p) return;
+    const status = getProductStatus(p);
+    const intro =
+      status === 'out_of_stock'
+        ? `Hello *OROVELLA*! Please notify me when this piece is back in stock:`
+        : status === 'coming_soon'
+          ? `Hello *OROVELLA*! I would like to pre-book this upcoming piece:`
+          : `Hello *OROVELLA*! I would like to enquire / order this piece:`;
+    const outro =
+      status === 'out_of_stock'
+        ? `Let me know when it restocks or if a similar design is available. Thank you!`
+        : status === 'coming_soon'
+          ? `Please share launch date & pre-booking details. Thank you!`
+          : `Please confirm availability & delivery details. Thank you!`;
     const lines = [
-      `Hello *OROVELLA*! I would like to enquire / order this piece:`,
+      intro,
       ``,
       `• *${p.title}*`,
       `• Design Code: ${p.code}`,
       `• Collection: ${p.collectionName}`,
+      status !== 'in_stock' ? `• Status: ${getStatusLabel(status)}` : null,
       variant ? `• Preference: ${variant}` : null,
-      `• Quantity: ${qty}`,
-      `• Listed Price: ${formatINR(p.price)} (${p.priceRange})`,
+      status === 'in_stock' ? `• Quantity: ${qty}` : null,
+      `• Listed Price: ${formatINR(p.price)}${p.priceRange ? ` (${p.priceRange})` : ''}`,
       ``,
-      `Please confirm availability & delivery details. Thank you!`
+      outro
     ].filter((l) => l !== null);
     window.open(buildWhatsAppUrl(lines.join('\n')), '_blank', 'noopener,noreferrer');
   }
@@ -443,15 +484,26 @@
     el.productGrid.innerHTML = slice
       .map((p, idx) => {
         const saved = state.wishlist.includes(p.id);
-        const badgeClass =
+        const status = getProductStatus(p);
+        const cardStateClass =
+          status === 'out_of_stock' ? ' is-out-of-stock' : status === 'coming_soon' ? ' is-coming-soon' : '';
+        let badgeText = p.badge || '';
+        let badgeClass =
           p.badge === 'Limited Edition' || p.badge === 'Festive Favorite' ? 'product-badge is-ruby' : 'product-badge';
+        if (status === 'out_of_stock') {
+          badgeText = 'Out of Stock';
+          badgeClass = 'product-badge is-out';
+        } else if (status === 'coming_soon') {
+          badgeText = 'Coming Soon';
+          badgeClass = 'product-badge is-soon';
+        }
         return `
-          <article class="product-card is-entering" style="--stagger:${Math.min(idx, 11) * 40}ms;">
+          <article class="product-card is-entering${cardStateClass}" style="--stagger:${Math.min(idx, 11) * 40}ms;">
             <div class="product-media">
               <button type="button" class="product-media-btn" data-open-product="${escapeHtml(p.id)}" aria-label="View details for ${escapeHtml(p.title)}">
                 <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)} — ${escapeHtml(p.collectionName)}" loading="lazy" width="${p.width || 640}" height="${p.height || 800}">
               </button>
-              ${p.badge ? `<span class="${badgeClass}">${escapeHtml(p.badge)}</span>` : ''}
+              ${badgeText ? `<span class="${badgeClass}">${escapeHtml(badgeText)}</span>` : ''}
               <button
                 type="button"
                 class="wishlist-toggle"
@@ -478,11 +530,15 @@
               </div>
               <div class="product-actions">
                 ${
-                  isInBag(p.id)
-                    ? `<button type="button" class="btn btn-in-cart btn-sm" data-cart-btn="${escapeHtml(p.id)}" data-action="view-cart">✓ View in Cart</button>`
-                    : `<button type="button" class="btn btn-primary btn-sm" data-cart-btn="${escapeHtml(p.id)}" data-action="add">Add to Cart</button>`
+                  status === 'out_of_stock'
+                    ? `<button type="button" class="btn btn-notify btn-sm" data-wa-product="${escapeHtml(p.id)}">Notify Me</button>`
+                    : status === 'coming_soon'
+                      ? `<button type="button" class="btn btn-prebook btn-sm" data-wa-product="${escapeHtml(p.id)}">Pre-Book</button>`
+                      : isInBag(p.id)
+                        ? `<button type="button" class="btn btn-in-cart btn-sm" data-cart-btn="${escapeHtml(p.id)}" data-action="view-cart">✓ View in Cart</button>`
+                        : `<button type="button" class="btn btn-primary btn-sm" data-cart-btn="${escapeHtml(p.id)}" data-action="add">Add to Cart</button>`
                 }
-                <button type="button" class="product-wa-btn" data-wa-product="${escapeHtml(p.id)}" aria-label="Order ${escapeHtml(p.title)} on WhatsApp" title="Order on WhatsApp">
+                <button type="button" class="product-wa-btn" data-wa-product="${escapeHtml(p.id)}" aria-label="${status === 'out_of_stock' ? 'Notify me about' : status === 'coming_soon' ? 'Pre-book' : 'Order'} ${escapeHtml(p.title)} on WhatsApp" title="${status === 'out_of_stock' ? 'Notify Me on WhatsApp' : status === 'coming_soon' ? 'Pre-Book on WhatsApp' : 'Order on WhatsApp'}">
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.5c-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1-1.4-1-2.6s.6-1.9.9-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.4-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.7-.1l1.8.9c.3.1.5.2.5.3 0 .2 0 .7-.2 1.3z"/>
                   </svg>
@@ -741,6 +797,8 @@
     state.currentQuickViewId = p.id;
     state.qvQty = 1;
     const saved = state.wishlist.includes(p.id);
+    const status = getProductStatus(p);
+    const isAvailable = status === 'in_stock';
     const siblings = state.products.filter((x) => x.collectionId === p.collectionId).slice(0, 8);
     const isRing = p.category === 'Rings';
 
@@ -776,6 +834,13 @@
           <span class="product-code">${escapeHtml(p.code)}</span>
         </div>
         <h1 id="qv-title">${escapeHtml(p.title)}</h1>
+        ${
+          status === 'out_of_stock'
+            ? `<span class="qv-status-note is-out">Currently Out of Stock · Tap Notify Me on WhatsApp</span>`
+            : status === 'coming_soon'
+              ? `<span class="qv-status-note is-soon">Coming Soon · Early Pre-Booking Open on WhatsApp</span>`
+              : ''
+        }
         <div class="quickview-price">
           <strong>${formatINR(p.price)}</strong>
           ${p.priceRange && p.priceRange !== formatINR(p.price) ? `<span class="price-range">Collection range ${escapeHtml(p.priceRange)}</span>` : ''}
@@ -785,6 +850,9 @@
           ${(p.highlights || []).map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
         </ul>
 
+        ${
+          isAvailable
+            ? `
         <div class="qv-controls-row">
           <div class="field">
             <label for="qv-variant">${isRing ? 'Size / Fit Note' : 'Packaging Note'}</label>
@@ -808,12 +876,18 @@
               <button type="button" id="qv-qty-inc" aria-label="Increase quantity">+</button>
             </div>
           </div>
-        </div>
+        </div>`
+            : ''
+        }
 
         <div class="qv-actions-stack">
-          <button type="button" class="btn ${isInBag(p.id) ? 'btn-in-cart' : 'btn-primary'}" id="qv-add-bag">${isInBag(p.id) ? '✓ View in Cart' : `Add to Cart — ${formatINR(p.price)}`}</button>
+          ${
+            isAvailable
+              ? `<button type="button" class="btn ${isInBag(p.id) ? 'btn-in-cart' : 'btn-primary'}" id="qv-add-bag">${isInBag(p.id) ? '✓ View in Cart' : `Add to Cart — ${formatINR(p.price)}`}</button>`
+              : `<button type="button" class="btn ${status === 'coming_soon' ? 'btn-prebook' : 'btn-notify'}" disabled aria-disabled="true">${status === 'coming_soon' ? 'Coming Soon — Not Yet in Cart' : 'Currently Out of Stock'}</button>`
+          }
           <div style="display:grid;grid-template-columns:1fr auto;gap:0.55rem;">
-            <button type="button" class="btn btn-whatsapp" id="qv-wa-btn">Order Immediately on WhatsApp</button>
+            <button type="button" class="btn btn-whatsapp" id="qv-wa-btn">${status === 'out_of_stock' ? 'Notify Me on WhatsApp' : status === 'coming_soon' ? 'Pre-Book on WhatsApp' : 'Order Immediately on WhatsApp'}</button>
             <button
               type="button"
               class="btn btn-outline"
@@ -834,42 +908,44 @@
     const qtyVal = $('#qv-qty-val');
     const addBtn = $('#qv-add-bag');
     const variantSel = $('#qv-variant');
-    let qvDirty = false;
-    const syncPrice = () => {
-      qtyVal.textContent = String(state.qvQty);
-      qvDirty = true;
-      addBtn.classList.remove('btn-in-cart');
-      addBtn.classList.add('btn-primary');
-      addBtn.textContent = `Add to Cart — ${formatINR(p.price * state.qvQty)}`;
-    };
-    $('#qv-qty-dec').addEventListener('click', () => {
-      if (state.qvQty > 1) {
-        state.qvQty -= 1;
-        syncPrice();
-      }
-    });
-    $('#qv-qty-inc').addEventListener('click', () => {
-      if (state.qvQty < 20) {
-        state.qvQty += 1;
-        syncPrice();
-      }
-    });
-    addBtn.addEventListener('click', () => {
-      if (isInBag(p.id) && !qvDirty) {
-        el.productModal.close();
-        state.bagStep = 'cart';
-        renderBagDrawer();
-        el.bagDrawer.showModal();
-        return;
-      }
-      addToBag(p.id, state.qvQty, variantSel.value);
-      qvDirty = false;
-      addBtn.classList.remove('btn-primary');
-      addBtn.classList.add('btn-in-cart');
-      addBtn.textContent = '✓ View in Cart';
-    });
+    if (isAvailable && qtyVal && addBtn && variantSel) {
+      let qvDirty = false;
+      const syncPrice = () => {
+        qtyVal.textContent = String(state.qvQty);
+        qvDirty = true;
+        addBtn.classList.remove('btn-in-cart');
+        addBtn.classList.add('btn-primary');
+        addBtn.textContent = `Add to Cart — ${formatINR(p.price * state.qvQty)}`;
+      };
+      $('#qv-qty-dec').addEventListener('click', () => {
+        if (state.qvQty > 1) {
+          state.qvQty -= 1;
+          syncPrice();
+        }
+      });
+      $('#qv-qty-inc').addEventListener('click', () => {
+        if (state.qvQty < 20) {
+          state.qvQty += 1;
+          syncPrice();
+        }
+      });
+      addBtn.addEventListener('click', () => {
+        if (isInBag(p.id) && !qvDirty) {
+          el.productModal.close();
+          state.bagStep = 'cart';
+          renderBagDrawer();
+          el.bagDrawer.showModal();
+          return;
+        }
+        addToBag(p.id, state.qvQty, variantSel.value);
+        qvDirty = false;
+        addBtn.classList.remove('btn-primary');
+        addBtn.classList.add('btn-in-cart');
+        addBtn.textContent = '✓ View in Cart';
+      });
+    }
     $('#qv-wa-btn').addEventListener('click', () => {
-      orderSingleOnWhatsApp(p.id, state.qvQty, variantSel.value);
+      orderSingleOnWhatsApp(p.id, state.qvQty, variantSel ? variantSel.value : '');
     });
 
     const qvStage = $('.quickview-media-stage', el.quickviewContent);
@@ -1059,9 +1135,9 @@
         let finalShipping = shipping;
         let finalTotal = total;
 
-        if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        if (!isStaticHosting()) {
           try {
-            const resp = await fetch('/api/orders', {
+            const resp = await fetch('./api/orders', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -1078,6 +1154,13 @@
               finalSubtotal = data.subtotal;
               finalShipping = data.shipping;
               finalTotal = data.total;
+            } else if (resp.status === 400) {
+              const errData = await resp.json().catch(() => ({}));
+              errBox.textContent = errData.error || 'One or more pieces in your bag are no longer in stock.';
+              errBox.hidden = false;
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Send Order on WhatsApp';
+              return;
             }
           } catch {
             // Proceed seamlessly with client-side order reference if offline
@@ -1198,8 +1281,15 @@
     }
 
     el.wishlistBody.innerHTML = items
-      .map(
-        (p) => `
+      .map((p) => {
+        const wStatus = getProductStatus(p);
+        const wBtn =
+          wStatus === 'out_of_stock'
+            ? `<button type="button" class="btn btn-notify btn-sm" style="flex:1;" data-wa-product="${escapeHtml(p.id)}">Out of Stock · Notify Me</button>`
+            : wStatus === 'coming_soon'
+              ? `<button type="button" class="btn btn-prebook btn-sm" style="flex:1;" data-wa-product="${escapeHtml(p.id)}">Coming Soon · Pre-Book</button>`
+              : `<button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-move-to-bag="${escapeHtml(p.id)}">Add to Bag</button>`;
+        return `
         <div class="bag-item">
           <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" width="76" height="95">
           <div class="bag-item-info">
@@ -1214,15 +1304,15 @@
             </div>
             <strong style="color:var(--color-emerald);font-size:0.9rem;">${formatINR(p.price)}</strong>
             <div style="display:flex;gap:0.45rem;margin-block-start:auto;padding-block-start:0.4rem;">
-              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-move-to-bag="${escapeHtml(p.id)}">Add to Bag</button>
+              ${wBtn}
               <button type="button" class="product-wa-btn" data-wa-product="${escapeHtml(p.id)}" aria-label="Order on WhatsApp">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1a14 14 0 0 1-1.5-.5c-2.6-1.1-4.3-3.7-4.4-3.9-.1-.2-1-1.4-1-2.6s.6-1.9.9-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.4-.3.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.8-1c.2-.2.4-.2.7-.1l1.8.9c.3.1.5.2.5.3 0 .2 0 .7-.2 1.3z"/></svg>
               </button>
             </div>
           </div>
         </div>
-      `
-      )
+      `;
+      })
       .join('');
   }
 
@@ -1649,10 +1739,22 @@
     }
 
     try {
+      const fetchWithFallback = async (apiUrl, staticUrl) => {
+        if (!isStaticHosting()) {
+          try {
+            const apiRes = await fetch(apiUrl, { cache: 'no-store' });
+            if (apiRes.ok) return apiRes;
+          } catch {
+            // Fall back to static JSON below
+          }
+        }
+        return fetch(staticUrl);
+      };
+
       const [cfgRes, colsRes, prodsRes, reelsRes, revRes] = await Promise.all([
-        fetch('./data/config.json'),
-        fetch('./data/collections.json'),
-        fetch('./data/products.json'),
+        fetchWithFallback('./api/config', './data/config.json'),
+        fetchWithFallback('./api/collections', './data/collections.json'),
+        fetchWithFallback('./api/products', './data/products.json'),
         fetch('./data/reels.json'),
         fetch('./data/reviews.json')
       ]);
@@ -1664,6 +1766,17 @@
       const baseReviews = revRes.ok ? await revRes.json() : [];
       const customReviews = loadJson(STORAGE_KEYS.customReviews, []);
       state.reviews = [...customReviews, ...baseReviews];
+
+      // Prune bag items that were deleted or marked unavailable by admin
+      const validBag = state.bag.filter((item) => {
+        const prod = getProductById(item.id);
+        return prod && getProductStatus(prod) === 'in_stock';
+      });
+      if (validBag.length !== state.bag.length) {
+        state.bag = validBag;
+        saveJson(STORAGE_KEYS.bag, state.bag);
+        updateCounts();
+      }
 
       // Update dynamic Instagram links from config
       const followLink = $('#instagram-follow-link');

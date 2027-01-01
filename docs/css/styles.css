@@ -434,6 +434,31 @@ a { color: inherit; text-decoration: none; }
   transform: translateY(-1px);
 }
 
+/* Out of Stock & Coming Soon action states */
+.btn-notify {
+  background: var(--color-surface);
+  color: #8F342D;
+  border-color: rgba(180, 67, 59, 0.38);
+}
+.btn-notify:hover {
+  background: rgba(180, 67, 59, 0.08);
+  border-color: #B4433B;
+  color: #7A2923;
+  transform: translateY(-1px);
+}
+
+.btn-prebook {
+  background: rgba(194, 130, 77, 0.12);
+  color: #8A5628;
+  border-color: rgba(194, 130, 77, 0.5);
+}
+.btn-prebook:hover {
+  background: rgba(194, 130, 77, 0.22);
+  border-color: #C2824D;
+  color: #6B401A;
+  transform: translateY(-1px);
+}
+
 .btn-rose {
   background: linear-gradient(135deg, #d8a293 0%, #eac7bd 55%, #cc8f7e 100%);
   color: var(--color-forest);
@@ -1012,6 +1037,39 @@ a { color: inherit; text-decoration: none; }
   pointer-events: none;
 }
 .product-badge.is-ruby { background: rgba(180, 67, 59, 0.92); color: #FFFFFF; }
+.product-badge.is-out { background: rgba(180, 67, 59, 0.94); color: #FFFFFF; }
+.product-badge.is-soon { background: rgba(194, 130, 77, 0.95); color: #FFFFFF; }
+
+.product-card.is-out-of-stock .product-media img {
+  opacity: 0.72;
+  filter: grayscale(28%);
+}
+.product-card.is-coming-soon .product-media img {
+  opacity: 0.88;
+}
+
+.qv-status-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  inline-size: fit-content;
+}
+.qv-status-note.is-out {
+  background: rgba(180, 67, 59, 0.12);
+  color: #8F342D;
+  border: 1px solid rgba(180, 67, 59, 0.3);
+}
+.qv-status-note.is-soon {
+  background: rgba(194, 130, 77, 0.16);
+  color: #8A5628;
+  border: 1px solid rgba(194, 130, 77, 0.38);
+}
 
 .wishlist-toggle {
   position: absolute;

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OROVELLA — Admin Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#062119">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23046348'/%3E%3Crect x='3' y='3' width='42' height='42' rx='8' fill='none' stroke='%23D49A8A' stroke-width='1.5'/%3E%3Cg fill='none' stroke='%23FAF7F5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' transform='translate(0,9)'%3E%3Cpath d='M24 3l4 6-4 5-4-5 4-6z'/%3E%3Cpath d='M24 14c-3-4-9-6-13-4 1 6 5 11 13 13 8-2 12-7 13-13-4-2-10 0-13 4z'/%3E%3Cpath d='M16 12c-4-2-9-1-12 2 2 6 8 9 20 9s18-3 20-9c-3-3-8-4-12-2'/%3E%3Cpath d='M10 26h28'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tenor+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/admin.css?v=2">
+</head>
+<body>
+  <!-- Auth / Setup / Static Notice Screen -->
+  <main class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <svg class="brand-emblem" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M24 3l4 6-4 5-4-5 4-6z"/>
+          <path d="M24 14c-3-4-9-6-13-4 1 6 5 11 13 13 8-2 12-7 13-13-4-2-10 0-13 4z"/>
+          <path d="M16 12c-4-2-9-1-12 2 2 6 8 9 20 9s18-3 20-9c-3-3-8-4-12-2"/>
+          <path d="M10 26h28"/>
+        </svg>
+        <span class="brand-wordmark">OROVELLA</span>
+        <span class="auth-sub">Admin Studio</span>
+      </div>
+
+      <div id="auth-loading" class="auth-message">Connecting to backend server…</div>
+
+      <!-- Shown if opened on static host (e.g. GitHub Pages) without backend -->
+      <section id="static-notice" hidden>
+        <h1>Backend Server Needed</h1>
+        <p class="auth-desc">
+          GitHub Pages hosts static files only. Run the free built-in Node.js backend on your computer (or any free Node host) to manage products, mark items <strong>Out of Stock</strong> / <strong>Coming Soon</strong>, and auto-sync your catalog:
+        </p>
+        <pre class="code-box">npm install
+npm start
+# Open http://localhost:8080/admin</pre>
+        <p class="auth-hint">Changes made in Admin Studio automatically update <code>docs/data/products.json</code> so pushing to GitHub updates your live GitHub Pages site for free.</p>
+        <a href="./index.html" class="btn btn-outline full">← Back to Storefront</a>
+      </section>
+
+      <!-- First-Time Setup Form -->
+      <form id="setup-form" class="auth-form" novalidate hidden>
+        <h1>Create Admin Account</h1>
+        <p class="auth-desc">Set up your private login to manage OROVELLA products, availability, and orders. Credentials are hashed locally using <code>scrypt</code> and excluded from Git.</p>
+        <div class="field">
+          <label for="setup-user">Admin Username</label>
+          <input type="text" id="setup-user" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" minlength="3" required placeholder="e.g. admin">
+        </div>
+        <div class="field">
+          <label for="setup-pass">Password (min 8 chars)</label>
+          <div class="password-wrap">
+            <input type="password" id="setup-pass" name="password" autocomplete="new-password" minlength="8" required placeholder="Create a strong password">
+            <button type="button" class="toggle-pw" data-toggle-pw="setup-pass" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="setup-pass-confirm">Confirm Password</label>
+          <input type="password" id="setup-pass-confirm" name="confirmPassword" autocomplete="new-password" minlength="8" required placeholder="Repeat password">
+        </div>
+        <p class="form-error" id="setup-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary full">Create Admin &amp; Enter Dashboard</button>
+        <a href="./" class="auth-back">← Back to Storefront</a>
+      </form>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" novalidate hidden>
+        <h1>Admin Sign In</h1>
+        <p class="auth-desc">Sign in to add products, delete designs, mark items <strong>Out of Stock</strong> or <strong>Coming Soon</strong>, and view WhatsApp orders.</p>
+        <div class="field">
+          <label for="login-user">Username</label>
+          <input type="text" id="login-user" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" required placeholder="admin">
+        </div>
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-pass" name="password" autocomplete="current-password" required placeholder="Enter password">
+            <button type="button" class="toggle-pw" data-toggle-pw="login-pass" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary full">Sign In to Studio</button>
+        <a href="./" class="auth-back">← Back to Storefront</a>
+      </form>
+    </div>
+  </main>
+
+  <!-- Authenticated Admin Dashboard -->
+  <div class="admin-shell" id="admin-shell" hidden>
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div class="header-brand">
+          <svg class="brand-emblem" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M24 3l4 6-4 5-4-5 4-6z"/>
+            <path d="M24 14c-3-4-9-6-13-4 1 6 5 11 13 13 8-2 12-7 13-13-4-2-10 0-13 4z"/>
+            <path d="M16 12c-4-2-9-1-12 2 2 6 8 9 20 9s18-3 20-9c-3-3-8-4-12-2"/>
+            <path d="M10 26h28"/>
+          </svg>
+          <div>
+            <span class="header-wordmark">OROVELLA</span>
+            <span class="header-sub">Admin Studio</span>
+          </div>
+        </div>
+
+        <nav class="admin-tabs" aria-label="Admin sections">
+          <button type="button" class="admin-tab is-active" data-tab="products">Products</button>
+          <button type="button" class="admin-tab" data-tab="orders">Orders</button>
+          <button type="button" class="admin-tab" data-tab="sync">Sync &amp; Security</button>
+        </nav>
+
+        <div class="header-right">
+          <a href="./" class="btn btn-outline-light btn-sm" target="_blank" rel="noopener">View Site ↗</a>
+          <button type="button" class="btn btn-rose btn-sm" id="logout-btn">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- KPI Summary -->
+      <section class="kpi-grid" aria-label="Catalog summary">
+        <article class="kpi-card">
+          <span class="kpi-label">Total Products</span>
+          <strong class="kpi-value" id="kpi-total">0</strong>
+        </article>
+        <article class="kpi-card is-in-stock">
+          <span class="kpi-label">In Stock</span>
+          <strong class="kpi-value" id="kpi-in-stock">0</strong>
+        </article>
+        <article class="kpi-card is-out">
+          <span class="kpi-label">Out of Stock</span>
+          <strong class="kpi-value" id="kpi-out">0</strong>
+        </article>
+        <article class="kpi-card is-soon">
+          <span class="kpi-label">Coming Soon</span>
+          <strong class="kpi-value" id="kpi-soon">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">WhatsApp Orders</span>
+          <strong class="kpi-value" id="kpi-orders">0</strong>
+        </article>
+      </section>
+
+      <!-- Products Tab -->
+      <section id="tab-products" class="tab-panel">
+        <div class="panel-head">
+          <div>
+            <h1>Product Catalog</h1>
+            <p class="panel-desc">Add new designs, edit pricing, delete items, or switch availability instantly between <strong>In Stock</strong>, <strong>Out of Stock</strong>, and <strong>Coming Soon</strong>.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="add-product-btn">+ Add Product</button>
+        </div>
+
+        <div class="filter-bar">
+          <search class="search-box">
+            <label for="admin-search" class="visually-hidden">Search products</label>
+            <input type="search" id="admin-search" placeholder="Search title, code (ORV-...), or category…">
+          </search>
+
+          <label for="admin-cat-filter" class="visually-hidden">Filter by category</label>
+          <select id="admin-cat-filter">
+            <option value="all">All Categories</option>
+            <option value="Gifting Sets">Gifting Sets</option>
+            <option value="Rings">Rings</option>
+            <option value="Earrings">Earrings</option>
+            <option value="Brooches">Brooches</option>
+          </select>
+
+          <div class="status-pills" role="group" aria-label="Filter by status">
+            <button type="button" class="pill-btn is-active" data-status-filter="all">All</button>
+            <button type="button" class="pill-btn" data-status-filter="in_stock">In Stock</button>
+            <button type="button" class="pill-btn" data-status-filter="out_of_stock">Out of Stock</button>
+            <button type="button" class="pill-btn" data-status-filter="coming_soon">Coming Soon</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="products-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Availability Status</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+          <p class="empty-note" id="products-empty" hidden>No products match your filters.</p>
+        </div>
+      </section>
+
+      <!-- Orders Tab -->
+      <section id="tab-orders" class="tab-panel" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>WhatsApp Orders</h1>
+            <p class="panel-desc">Orders created through the storefront checkout appear here with direct WhatsApp reply links.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="refresh-orders-btn">Refresh</button>
+        </div>
+        <div id="orders-list" class="orders-grid"></div>
+        <p class="empty-note card-empty" id="orders-empty" hidden>No orders recorded yet. Orders placed via the backend server checkout will appear here.</p>
+      </section>
+
+      <!-- Sync & Security Tab -->
+      <section id="tab-sync" class="tab-panel" hidden>
+        <div class="sync-grid">
+          <article class="info-card">
+            <h2>Sync to Free GitHub Pages</h2>
+            <p>Every change you make here saves straight into <code>data/products.json</code> and automatically mirrors to <code>docs/data/products.json</code>.</p>
+            <p class="hint" id="sync-status-line">Checking auto-sync status…</p>
+            <div class="card-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="export-json-btn">Download products.json</button>
+            </div>
+            <pre class="code-box">git add data docs/data public/images docs/images
+git commit -m "Update catalog from Admin Studio"
+git push origin main</pre>
+            <p class="hint">Once pushed, your free GitHub Pages storefront updates automatically within ~30 seconds.</p>
+          </article>
+
+          <article class="info-card">
+            <h2>Change Admin Password</h2>
+            <p>Signed in as <strong id="current-admin-user">admin</strong>.</p>
+            <form id="password-form" class="auth-form" novalidate>
+              <div class="field">
+                <label for="pw-current">Current Password</label>
+                <input type="password" id="pw-current" autocomplete="current-password" required>
+              </div>
+              <div class="field">
+                <label for="pw-new">New Password (min 8 chars)</label>
+                <input type="password" id="pw-new" autocomplete="new-password" minlength="8" required>
+              </div>
+              <p class="form-error" id="pw-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn-outline btn-sm">Update Password</button>
+            </form>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <dialog id="product-form-dialog" class="admin-dialog" closedby="any" aria-labelledby="pform-title">
+    <div class="dialog-head">
+      <h2 id="pform-title">Add New Product</h2>
+      <button type="button" class="icon-close" id="pform-close" aria-label="Close product form" autofocus>×</button>
+    </div>
+    <form id="product-form" class="dialog-body" novalidate>
+      <input type="hidden" id="pf-id">
+
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="pf-title">Product Title <span aria-hidden="true">*</span></label>
+          <input type="text" id="pf-title" required maxlength="120" placeholder="e.g. Velvet Rose Pendant Set">
+        </div>
+        <div class="field">
+          <label for="pf-code">Design Code</label>
+          <input type="text" id="pf-code" maxlength="24" placeholder="Auto-generated if blank (e.g. ORV-SRG-04)">
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label for="pf-category">Category <span aria-hidden="true">*</span></label>
+          <select id="pf-category" required>
+            <option value="Gifting Sets">Gifting Sets</option>
+            <option value="Rings">Rings</option>
+            <option value="Earrings">Earrings</option>
+            <option value="Brooches">Brooches</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pf-collection">Collection</label>
+          <select id="pf-collection"></select>
+        </div>
+        <div class="field">
+          <label for="pf-status">Availability Status</label>
+          <select id="pf-status">
+            <option value="in_stock">In Stock</option>
+            <option value="out_of_stock">Out of Stock</option>
+            <option value="coming_soon">Coming Soon</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid-3">
+        <div class="field">
+          <label for="pf-price">Selling Price (₹) <span aria-hidden="true">*</span></label>
+          <input type="number" id="pf-price" min="1" step="1" required placeholder="950">
+        </div>
+        <div class="field">
+          <label for="pf-mrp">MRP / Upper Range (₹)</label>
+          <input type="number" id="pf-mrp" min="0" step="1" placeholder="1400">
+        </div>
+        <div class="field">
+          <label for="pf-badge">Badge (Optional)</label>
+          <input type="text" id="pf-badge" maxlength="36" placeholder="e.g. New Arrival, Limited">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pf-description">Description</label>
+        <textarea id="pf-description" rows="3" maxlength="600" placeholder="Describe craftsmanship, stone finish, and gifting box details…"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="pf-highlights">Highlights (one per line)</label>
+        <textarea id="pf-highlights" rows="2" placeholder="Signature ribboned gift box&#10;Lightweight everyday comfort"></textarea>
+      </div>
+
+      <div class="form-grid-2 img-row">
+        <div class="field">
+          <label for="pf-image-file">Upload Photo (JPG / PNG / WebP)</label>
+          <input type="file" id="pf-image-file" accept="image/jpeg,image/png,image/webp">
+          <span class="hint">Images are resized automatically to keep your site lightweight.</span>
+        </div>
+        <div class="field">
+          <label for="pf-image-url">Or Paste Image URL</label>
+          <input type="text" id="pf-image-url" placeholder="./images/products/... or https://...">
+        </div>
+      </div>
+
+      <div class="img-preview-box" id="pf-preview-box" hidden>
+        <img id="pf-preview-img" alt="Product photo preview">
+        <button type="button" class="text-btn" id="pf-clear-img">Remove selected photo</button>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="pf-featured">
+        <span>Feature this product near the top of the storefront</span>
+      </label>
+
+      <p class="form-error" id="pf-error" role="alert" hidden></p>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-outline" id="pform-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="pform-submit">Save Product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Modal -->
+  <dialog id="delete-dialog" class="admin-dialog admin-dialog-sm" closedby="any" aria-labelledby="del-title">
+    <div class="dialog-head">
+      <h2 id="del-title">Delete Product?</h2>
+      <button type="button" class="icon-close" id="del-close" aria-label="Cancel delete" autofocus>×</button>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0;color:var(--color-muted);font-size:0.92rem;">
+        Are you sure you want to permanently remove <strong id="del-product-name" style="color:var(--color-ink);"></strong> from your catalog?
+      </p>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-outline" id="del-cancel">Keep Product</button>
+        <button type="button" class="btn btn-danger" id="del-confirm">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/admin.js?v=2" defer></script>
+</body>
+</html>

@@ -33,12 +33,12 @@
       <section id="static-notice" hidden>
         <h1>Backend Server Needed</h1>
         <p class="auth-desc">
-          GitHub Pages hosts static files only. Run the free built-in Node.js backend on your computer (or any free Node host) to manage products, mark items <strong>Out of Stock</strong> / <strong>Coming Soon</strong>, and auto-sync your catalog:
+          GitHub Pages hosts static files only. Run the free built-in <strong>Python (Flask) + SQLite</strong> backend on your computer (or any free Python host) to manage products in <code>data/orovella.db</code>, mark items <strong>Out of Stock</strong> / <strong>Coming Soon</strong>, and auto-sync your catalog:
         </p>
-        <pre class="code-box">npm install
-npm start
+        <pre class="code-box">pip install -r requirements.txt
+python3 app.py
 # Open http://localhost:8080/admin</pre>
-        <p class="auth-hint">Changes made in Admin Studio automatically update <code>docs/data/products.json</code> so pushing to GitHub updates your live GitHub Pages site for free.</p>
+        <p class="auth-hint">Every change saves to SQLite (<code>data/orovella.db</code>) and automatically exports public catalog data to <code>docs/data/products.json</code> so pushing to GitHub updates your live site for free.</p>
         <a href="./index.html" class="btn btn-outline full">← Back to Storefront</a>
       </section>
 
@@ -213,7 +213,7 @@ npm start
         <div class="sync-grid">
           <article class="info-card">
             <h2>Sync to Free GitHub Pages</h2>
-            <p>Every change you make here saves straight into <code>data/products.json</code> and automatically mirrors to <code>docs/data/products.json</code>.</p>
+            <p>Every change you make here saves to SQLite (<code>data/orovella.db</code>) and automatically exports public catalog data to <code>data/</code> and <code>docs/data/products.json</code>.</p>
             <p class="hint" id="sync-status-line">Checking auto-sync status…</p>
             <div class="card-actions">
               <button type="button" class="btn btn-primary btn-sm" id="export-json-btn">Download products.json</button>
@@ -364,6 +364,6 @@ git push origin main</pre>
 
   <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
 
-  <script src="./js/admin.js?v=2" defer></script>
+  <script src="./js/admin.js?v=3" defer></script>
 </body>
 </html>

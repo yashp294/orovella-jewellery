@@ -359,7 +359,7 @@
         enterDashboard();
         showToast('Admin account created! Welcome to OROVELLA Studio.');
       } catch {
-        showError(err, 'Could not reach the backend server. Confirm `npm start` is running.');
+        showError(err, 'Could not reach the backend server. Confirm `python3 app.py` is running.');
       }
     });
 
@@ -385,7 +385,7 @@
         enterDashboard();
         showToast(`Signed in as ${data.username}`);
       } catch {
-        showError(err, 'Could not reach the backend server. Confirm `npm start` is running.');
+        showError(err, 'Could not reach the backend server. Confirm `python3 app.py` is running.');
       }
     });
 

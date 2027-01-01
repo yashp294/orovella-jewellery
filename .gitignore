@@ -4,3 +4,9 @@ node_modules/
 .DS_Store
 data/admin-auth.json
 data/orders.json
+data/orovella.db
+data/orovella.db-wal
+data/orovella.db-shm
+data/backups/
+__pycache__/
+*.py[cod]

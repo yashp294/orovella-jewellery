@@ -1,51 +1,62 @@
 # OROVELLA — Elevate the Everyday
 
-Luxury jewellery e-commerce storefront featuring 68 curated pieces across Gifting Sets, Rings, Earrings, and Brooches, continuously playing showcase videos, customer reviews, a WhatsApp Order System, and a **zero-cost Admin Studio backend** to add, edit, delete, or mark products as **Out of Stock** or **Coming Soon**.
+Luxury jewellery e-commerce storefront featuring 68 curated pieces across Gifting Sets, Rings, Earrings, and Brooches, continuously playing showcase videos, customer reviews, a WhatsApp Order System, and a **zero-cost Python (Flask) + SQLite Admin Studio backend** (`data/orovella.db`).
 
-## Quick Start (Free Local Backend & Admin Studio)
+## Quick Start (Python + Flask + SQLite)
 
 ```bash
-npm install
-npm start
+pip install -r requirements.txt
+python3 app.py
 ```
 
 - **Storefront**: `http://localhost:8080`
 - **Admin Studio**: `http://localhost:8080/admin`
+- **SQLite Database**: `data/orovella.db` *(auto-created from `sql/schema.sql` and seeded from `data/products.json` & `data/collections.json` on first run)*
 
 ### First-Time Admin Login Setup
 There are **no hardcoded passwords** in the repository.
 1. Open `http://localhost:8080/admin` the first time you run the server.
-2. Create your own admin username and password (stored securely as a salted `scrypt` hash inside `data/admin-auth.json`, which is gitignored and never served publicly).
-3. *(Optional for cloud hosting)* Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` as environment variables on your host so credentials survive restarts.
+2. Create your own admin username and password (stored securely as a salted `scrypt` hash inside the `admin_users` table in `data/orovella.db`, which is gitignored and never served publicly).
+3. *(Optional for cloud hosting)* Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` as environment variables on your host.
 
-### What You Can Manage in Admin Studio
-- **Add / Edit Products**: Title, code, price, price range, category, collection, badge, description, highlights, and image upload (automatically compressed to WebP/JPEG and mirrored to `docs/images/products/`) or URL.
-- **1-Click Stock Status**: Switch any piece between **In Stock**, **Out of Stock** (shows *Notify Me on WhatsApp*, disables cart), and **Coming Soon** (shows *Pre-Book on WhatsApp*, disables cart).
-- **Delete Products**: Remove discontinued items from both storefront and GitHub Pages mirror.
-- **WhatsApp Orders Log**: View and update statuses of orders initiated through your Node backend (`data/orders.json`, gitignored).
-- **Sync & Export**: Every catalog mutation automatically writes to `data/products.json` / `data/collections.json` and mirrors to `docs/data/`. Download a clean `products.json` backup anytime from the **Sync & Security** tab.
+### Database CLI Helper (`db.py`)
+```bash
+python3 db.py init          # Create schema & seed SQLite DB if empty
+python3 db.py stats         # Show table counts & stock breakdown
+python3 db.py export        # Export public catalog JSON to data/ & docs/data/
+python3 db.py backup        # Save a timestamped backup under data/backups/
+python3 db.py reset-admin   # Clear local admin login so /admin setup runs again
+```
+
+### Database Schema (`sql/schema.sql`)
+- `collections` — 13 curated jewellery collections (counts & cover images stay synced automatically)
+- `products` — All pieces with price, MRP, category, collection FK, highlights, image paths, and status (`in_stock`, `out_of_stock`, `coming_soon`)
+- `orders` & `order_items` — WhatsApp checkout orders (kept local/private inside `data/orovella.db`, never exported to GitHub Pages)
+- `admin_users` & `admin_sessions` — Salted `scrypt` admin credentials & expiring session tokens
+
+### Security & Git Privacy
+`data/orovella.db`, WAL/SHM sidecars, and `data/backups/` are **gitignored** and blocked from `/data/` HTTP requests so admin password hashes and customer phone numbers/addresses are **never** pushed to a public GitHub repo.
 
 ## Updating the Free GitHub Pages Storefront
 
-GitHub Pages (`docs/` folder on the `main` branch) is static hosting and cannot run a Node backend directly. After making edits in local Admin Studio:
+GitHub Pages (`docs/` folder on the `main` branch) is static hosting and cannot write to a SQLite database directly from the browser. Every catalog change made in Admin Studio automatically exports public catalog files (no orders or passwords) into `data/` and `docs/data/`:
 
 ```bash
-git add docs/data/ data/products.json data/collections.json docs/images/products/ public/images/products/
+git add data/products.json data/collections.json docs/data/ public/images/products/ docs/images/products/
 git commit -m "Update OROVELLA catalog"
 git push origin main
 ```
 
-GitHub Pages will rebuild automatically within ~1 minute.
+GitHub Pages rebuilds automatically within ~1 minute.
 
-## Free 24/7 Hosting Options for the Admin Backend
+*(Legacy note: `server.js` is also kept in the repo as an optional Node.js JSON fallback.)*
 
-If you want to access `/admin` from your phone without keeping your computer on, you can deploy this repo to a free-tier Node.js host (be aware that free tiers have limits, sleep periods, or terms that can change):
-- **Render (Free Web Service)**: Connect your GitHub repo with `npm start` and set `ADMIN_USERNAME` / `ADMIN_PASSWORD`. *(Note: ephemeral filesystem resets on redeploy unless paired with persistent storage or committing exported `products.json`.)*
-- **Oracle Cloud Always Free VM**: Run `node server.js` behind a reverse proxy for persistent disk storage of `data/` and uploaded images.
+## Free 24/7 Hosting Options for the Python Backend
+If you want `/admin` accessible from your phone without keeping your computer on, free-tier Python hosts exist (note that free tiers have usage limits, sleep periods, or terms that can change):
+- **Render (Free Web Service)**: Build `pip install -r requirements.txt`, start `python3 app.py`, set `ADMIN_USERNAME` / `ADMIN_PASSWORD`. *(Note: ephemeral disk resets on redeploy unless paired with persistent storage or committing exported `products.json`.)*
+- **Oracle Cloud Always Free VM**: Persistent disk storage for `data/orovella.db` and uploaded images.
 
 ## Quick Customization
-
-- **WhatsApp Business Number**: Update `"whatsappNumber"` in `docs/data/config.json`, `data/config.json`, and `public/js/config.js` (country code + digits only, e.g. `919004968377`).
+- **WhatsApp Business Number**: Update `"whatsappNumber"` in `data/config.json`, `docs/data/config.json`, and `public/js/config.js` (country code + digits only, e.g. `919004968377`).
 - **Showcase Videos & Reels**: Replace MP4s/posters in `public/videos/` (and `docs/videos/`), and update `data/reels.json`.
 - **Customer Reviews**: Edit `data/reviews.json` and `docs/data/reviews.json`.
-
